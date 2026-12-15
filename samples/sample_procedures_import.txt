@@ -1,0 +1,4 @@
+ProcedureCode|ProcedureName|Category|StandardFee|EstimatedDurationMin|RequiresFasting|Description
+PROC-HOL01|24-Hour Holter Rhythm Monitoring|Examination|1350.00|20|0|Continuous ambulatory 24-hour ECG recording
+PROC-BIO01|Ultrasound-Guided Fine Needle Biopsy|Minor Intervention|2850.00|40|1|Targeted tissue sampling under ultrasound guidance
+PROC-LAB03|HbA1c & Fasting Insulin Profile|Laboratory|410.00|10|1|Three-month glycemic control and insulin resistance test

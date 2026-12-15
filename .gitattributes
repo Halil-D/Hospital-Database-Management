@@ -1,0 +1,11 @@
+* text=auto
+*.cs text eol=crlf
+*.csproj text eol=crlf
+*.sln text eol=crlf
+*.sql text eol=crlf
+*.md text eol=lf
+*.html text eol=lf
+*.csv text eol=lf
+*.txt text eol=lf
+*.xls text eol=lf
+*.docx binary

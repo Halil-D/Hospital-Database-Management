@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="ProcedureCatalog">
+  <Table>
+   <Row>
+    <Cell><Data ss:Type="String">ProcedureCode</Data></Cell>
+    <Cell><Data ss:Type="String">ProcedureName</Data></Cell>
+    <Cell><Data ss:Type="String">Category</Data></Cell>
+    <Cell><Data ss:Type="String">StandardFee</Data></Cell>
+    <Cell><Data ss:Type="String">EstimatedDurationMin</Data></Cell>
+    <Cell><Data ss:Type="String">RequiresFasting</Data></Cell>
+    <Cell><Data ss:Type="String">Description</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">PROC-DEX01</Data></Cell>
+    <Cell><Data ss:Type="String">Bone Mineral Densitometry (DEXA)</Data></Cell>
+    <Cell><Data ss:Type="String">Diagnostic Imaging</Data></Cell>
+    <Cell><Data ss:Type="Number">890.00</Data></Cell>
+    <Cell><Data ss:Type="Number">20</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="String">Dual-energy X-ray absorptiometry for osteoporosis screening</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">PROC-AUD01</Data></Cell>
+    <Cell><Data ss:Type="String">Pure-Tone Audiometry &amp; Tympanometry</Data></Cell>
+    <Cell><Data ss:Type="String">Examination</Data></Cell>
+    <Cell><Data ss:Type="Number">540.00</Data></Cell>
+    <Cell><Data ss:Type="Number">25</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="String">Hearing threshold and middle-ear pressure assessment</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+</Workbook>

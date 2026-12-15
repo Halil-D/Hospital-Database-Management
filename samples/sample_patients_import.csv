@@ -1,0 +1,4 @@
+NationalID,FirstName,LastName,DateOfBirth,Gender,BloodType,Phone,Email,Address,InsuranceProvider
+17890123456,Oğuzhan,Demirci,1988-03-22,M,A+,0532-910-1122,oguzhan.demirci@mail.com,"Konak, İzmir",General Health Insurance (SGK)
+18901234568,Seda,Karaca,1995-10-11,F,O+,0543-920-2233,seda.karaca@mail.com,"Şişli, İstanbul",Mapfre Private Health
+19012345670,Mehmet,Yılmaz,1971-01-05,M,B+,0505-930-3344,mehmet.yilmaz@mail.com,"Seyhan, Adana",General Health Insurance (SGK)

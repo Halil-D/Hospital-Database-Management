@@ -1,0 +1,24 @@
+# Build artifacts
+bin/
+obj/
+out/
+
+# Visual Studio / IDEs
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+# SQL Server backups & local logs
+*.bak
+*.ldf
+*.mdf
+*.log
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

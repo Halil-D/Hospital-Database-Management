@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>ER Diagram &amp; Relational Database Schema - Medical Examination &amp; Procedure Tracking</title>
+<style>
+  :root {
+    --navy: #16304f;
+    --blue: #2563ab;
+    --teal: #0d9488;
+    --amber: #b45309;
+    --purple: #6d28d9;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 32px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: #1e293b;
+  }
+  .header {
+    background: var(--navy);
+    color: #fff;
+    padding: 20px 26px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 { margin: 0 0 4px 0; font-size: 22px; }
+  .header p { margin: 0; font-size: 13px; color: #bfdbfe; }
+  .btn-print {
+    background: #0d9488;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .section-card h2 {
+    margin: 0 0 6px 0;
+    color: var(--navy);
+    font-size: 18px;
+  }
+  .section-card p.desc {
+    margin: 0 0 16px 0;
+    font-size: 13.5px;
+    color: #475569;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    background: #fcfdff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .btn-print { display: none; }
+    .section-card { page-break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Medical Examination &amp; Procedure Tracking System</h1>
+    <p>Requirement 1 (Entity-Relationship Diagram) &amp; Requirement 2 (Relational Database Schema) — Offline Vector Diagrams for Assignment Report</p>
+  </div>
+  <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<!-- ====================================================================== -->
+<!-- DIAGRAM 1: ENTITY-RELATIONSHIP (ER) DIAGRAM (REQUIREMENT 1)            -->
+<!-- ====================================================================== -->
+<div class="section-card">
+  <h2>1. Entity-Relationship (ER) Diagram (Requirement 1)</h2>
+  <p class="desc">
+    Shows core domain entities (rectangles), relationship diamonds with cardinalities (1:N and M:N resolved via <strong>ExaminationProcedures</strong>),
+    key attributes (underlined), and archive/security entities.
+  </p>
+
+  <svg viewBox="0 0 1220 690" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+      </marker>
+    </defs>
+
+    <!-- Connector Lines -->
+    <!-- Departments (1) --employs--> (N) Doctors -->
+    <line x1="210" y1="115" x2="345" y2="115" stroke="#334155" stroke-width="2"/>
+    <line x1="455" y1="115" x2="530" y2="115" stroke="#334155" stroke-width="2"/>
+    <text x="225" y="106" font-size="13" font-weight="bold" fill="#1e3a8a">1</text>
+    <text x="508" y="106" font-size="13" font-weight="bold" fill="#1e3a8a">N</text>
+
+    <!-- Doctors (1) --conducts--> (N) Examinations -->
+    <line x1="635" y1="165" x2="635" y2="230" stroke="#334155" stroke-width="2"/>
+    <line x1="635" y1="295" x2="635" y2="350" stroke="#334155" stroke-width="2"/>
+    <text x="645" y="185" font-size="13" font-weight="bold" fill="#1e3a8a">1</text>
+    <text x="645" y="340" font-size="13" font-weight="bold" fill="#1e3a8a">N</text>
+
+    <!-- Patients (1) --undergoes--> (N) Examinations -->
+    <line x1="220" y1="395" x2="345" y2="395" stroke="#334155" stroke-width="2"/>
+    <line x1="465" y1="395" x2="525" y2="395" stroke="#334155" stroke-width="2"/>
+    <text x="235" y="386" font-size="13" font-weight="bold" fill="#1e3a8a">1</text>
+    <text x="505" y="386" font-size="13" font-weight="bold" fill="#1e3a8a">N</text>
+
+    <!-- Examinations (1) --includes--> (N) ExaminationProcedures (N) <--defines-- (1) ProcedureCatalog -->
+    <line x1="745" y1="395" x2="825" y2="395" stroke="#334155" stroke-width="2"/>
+    <line x1="935" y1="395" x2="995" y2="395" stroke="#334155" stroke-width="2"/>
+    <text x="758" y="386" font-size="13" font-weight="bold" fill="#0f766e">1</text>
+    <text x="975" y="386" font-size="13" font-weight="bold" fill="#0f766e">N</text>
+
+    <line x1="1095" y1="345" x2="1095" y2="285" stroke="#334155" stroke-width="2"/>
+    <line x1="1095" y1="220" x2="1095" y2="165" stroke="#334155" stroke-width="2"/>
+    <text x="1105" y="335" font-size="13" font-weight="bold" fill="#0f766e">N</text>
+    <text x="1105" y="185" font-size="13" font-weight="bold" fill="#0f766e">1</text>
+
+    <!-- Examinations --archives_on_delete--> Deleted Examination Records -->
+    <line x1="635" y1="445" x2="635" y2="510" stroke="#b45309" stroke-width="2" stroke-dasharray="6,4"/>
+    <line x1="635" y1="570" x2="635" y2="605" stroke="#b45309" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+
+    <!-- Patients --archives_on_delete--> Deleted Patient Records -->
+    <line x1="125" y1="445" x2="125" y2="605" stroke="#b45309" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+
+    <!-- AppUsers --creates/manages--> Examinations -->
+    <line x1="910" y1="115" x2="755" y2="350" stroke="#6d28d9" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+    <!-- ENTITIES (Rectangles) -->
+    <!-- Departments -->
+    <rect x="30" y="65" width="180" height="100" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="120" y="90" text-anchor="middle" font-weight="bold" font-size="15" fill="#1e3a8a">DEPARTMENTS</text>
+    <text x="45" y="113" font-size="12" text-decoration="underline" font-weight="600">DepartmentID (PK)</text>
+    <text x="45" y="131" font-size="12">DepartmentCode, Name</text>
+    <text x="45" y="149" font-size="12">FloorNumber, PhoneExt</text>
+
+    <!-- Employs Diamond -->
+    <polygon points="400,82 455,115 400,148 345,115" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="400" y="119" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e3a8a">Employs</text>
+
+    <!-- Doctors -->
+    <rect x="530" y="65" width="210" height="100" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="635" y="90" text-anchor="middle" font-weight="bold" font-size="15" fill="#1e3a8a">DOCTORS</text>
+    <text x="545" y="113" font-size="12" text-decoration="underline" font-weight="600">DoctorID (PK)</text>
+    <text x="545" y="131" font-size="12">LicenseNumber, Title</text>
+    <text x="545" y="149" font-size="12">FirstName, LastName, Active</text>
+
+    <!-- Conducts Diamond -->
+    <polygon points="635,230 695,262 635,295 575,262" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="635" y="266" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e3a8a">Conducts</text>
+
+    <!-- Patients -->
+    <rect x="30" y="345" width="190" height="100" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="125" y="370" text-anchor="middle" font-weight="bold" font-size="15" fill="#1e3a8a">PATIENTS</text>
+    <text x="45" y="393" font-size="12" text-decoration="underline" font-weight="600">PatientID (PK)</text>
+    <text x="45" y="411" font-size="12">NationalID (11), DOB, Gender</text>
+    <text x="45" y="429" font-size="12">FirstName, LastName, Blood</text>
+
+    <!-- Undergoes Diamond -->
+    <polygon points="405,362 465,395 405,428 345,395" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="405" y="399" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e3a8a">Undergoes</text>
+
+    <!-- Examinations (Central Entity) -->
+    <rect x="525" y="345" width="220" height="100" rx="6" fill="#ecfeff" stroke="#0d9488" stroke-width="2.8"/>
+    <text x="635" y="370" text-anchor="middle" font-weight="bold" font-size="15.5" fill="#0f766e">EXAMINATIONS</text>
+    <text x="540" y="393" font-size="12" text-decoration="underline" font-weight="600">ExaminationID (PK)</text>
+    <text x="540" y="411" font-size="12">ExamDate, Complaint, Diagnosis</text>
+    <text x="540" y="429" font-size="12">Vitals, Status, TotalProcedureCost</text>
+
+    <!-- Includes Diamond -->
+    <polygon points="880,362 935,395 880,428 825,395" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+    <text x="880" y="399" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f766e">Includes</text>
+
+    <!-- ExaminationProcedures (Associative Entity) -->
+    <rect x="995" y="345" width="200" height="100" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.2"/>
+    <rect x="999" y="349" width="192" height="92" rx="4" fill="none" stroke="#0d9488" stroke-width="1"/>
+    <text x="1095" y="370" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#0f766e">EXAM_PROCEDURES</text>
+    <text x="1010" y="392" font-size="11.5" text-decoration="underline" font-weight="600">ExamProcedureID (PK)</text>
+    <text x="1010" y="410" font-size="11.5">Quantity, AppliedFee</text>
+    <text x="1010" y="428" font-size="11.5">ResultSummary, Status</text>
+
+    <!-- Standardizes Diamond -->
+    <polygon points="1095,220 1155,252 1095,285 1035,252" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+    <text x="1095" y="256" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">CatalogOf</text>
+
+    <!-- ProcedureCatalog -->
+    <rect x="990" y="65" width="205" height="100" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="1092" y="90" text-anchor="middle" font-weight="bold" font-size="14" fill="#1e3a8a">PROCEDURE_CATALOG</text>
+    <text x="1004" y="113" font-size="12" text-decoration="underline" font-weight="600">ProcedureTypeID (PK)</text>
+    <text x="1004" y="131" font-size="12">ProcedureCode, Name</text>
+    <text x="1004" y="149" font-size="12">Category, StandardFee</text>
+
+    <!-- AppUsers (RBAC) -->
+    <rect x="780" y="65" width="185" height="100" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+    <text x="872" y="90" text-anchor="middle" font-weight="bold" font-size="14" fill="#5b21b6">APP_USERS (RBAC)</text>
+    <text x="794" y="113" font-size="12" text-decoration="underline" font-weight="600">UserID (PK), Username</text>
+    <text x="794" y="131" font-size="12">RoleName, IsAdmin</text>
+    <text x="794" y="149" font-size="11.5">CanRead/Insert/Update/Delete</text>
+
+    <!-- Trigger Archive Diamond -->
+    <polygon points="635,510 705,540 635,570 565,540" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+    <text x="635" y="544" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#92400e">Archives</text>
+
+    <!-- Deleted Examination Records -->
+    <rect x="495" y="605" width="280" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="635" y="628" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#92400e">DELETED EXAMINATION RECORDS</text>
+    <text x="510" y="647" font-size="11.5" text-decoration="underline" font-weight="600">ArchiveID (PK)</text>
+    <text x="605" y="647" font-size="11.5">, OrigExamID, ProceduresSnapshot</text>
+    <text x="510" y="664" font-size="11.5">DeletedBy, DeletionReason, DeletedAt</text>
+
+    <!-- Deleted Patient Records -->
+    <rect x="25" y="605" width="240" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="145" y="628" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#92400e">DELETED PATIENT RECORDS</text>
+    <text x="40" y="647" font-size="11.5" text-decoration="underline" font-weight="600">ArchiveID (PK)</text>
+    <text x="135" y="647" font-size="11.5">, OrigPatientID, NationalID</text>
+    <text x="40" y="664" font-size="11.5">DeletedBy, DeletionReason, DeletedAt</text>
+
+    <!-- ProcedureAuditLog -->
+    <rect x="860" y="605" width="320" height="72" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+    <text x="1020" y="628" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#334155">PROCEDURE_AUDIT_LOG (Trigger Log)</text>
+    <text x="875" y="647" font-size="11.5" text-decoration="underline" font-weight="600">AuditID (PK)</text>
+    <text x="960" y="647" font-size="11.5">, TableName, RecordID, OperationType</text>
+    <text x="875" y="664" font-size="11.5">OldValues, NewValues, ChangedBy, ChangedAt</text>
+  </svg>
+</div>
+
+<!-- ====================================================================== -->
+<!-- DIAGRAM 2: RELATIONAL DATABASE SCHEMA (REQUIREMENT 2)                  -->
+<!-- ====================================================================== -->
+<div class="section-card">
+  <h2>2. Relational Database Schema Diagram (Requirement 2)</h2>
+  <p class="desc">
+    Converted SQL Server relational schema showing all 10 tables in <strong>MedicalExamTrackingDB</strong>, Primary Keys (PK),
+    Foreign Keys (FK), Auto-Increment (IDENTITY), data types, constraints, and FK referential lines.
+  </p>
+
+  <svg viewBox="0 0 1240 820" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fkArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563ab"/>
+      </marker>
+    </defs>
+
+    <!-- FK Relationship Connector Paths -->
+    <!-- Doctors.DepartmentID -> Departments.DepartmentID -->
+    <path d="M 355 155 L 285 155 L 285 95 L 265 95" fill="none" stroke="#2563ab" stroke-width="2.2" marker-end="url(#fkArrow)"/>
+    <!-- Examinations.DoctorID -> Doctors.DoctorID -->
+    <path d="M 480 350 L 480 285" fill="none" stroke="#2563ab" stroke-width="2.2" marker-end="url(#fkArrow)"/>
+    <!-- Examinations.PatientID -> Patients.PatientID -->
+    <path d="M 355 390 L 265 390" fill="none" stroke="#2563ab" stroke-width="2.2" marker-end="url(#fkArrow)"/>
+    <!-- ExaminationProcedures.ExaminationID -> Examinations.ExaminationID -->
+    <path d="M 705 400 L 635 400" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#fkArrow)"/>
+    <!-- ExaminationProcedures.ProcedureTypeID -> ProcedureCatalog.ProcedureTypeID -->
+    <path d="M 970 420 L 1005 420 L 1005 110 L 970 110" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#fkArrow)"/>
+
+    <!-- TABLE 1: dbo.Departments -->
+    <g transform="translate(25, 35)">
+      <rect width="240" height="190" rx="6" fill="#fff" stroke="#16304f" stroke-width="2"/>
+      <rect width="240" height="30" rx="5" fill="#16304f"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.Departments</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> DepartmentID <tspan fill="#64748b">INT IDENTITY</tspan></text>
+      <text x="12" y="70" font-size="11.5"><tspan font-weight="bold" fill="#2563ab">[UQ]</tspan> DepartmentCode <tspan fill="#64748b">VARCHAR(10)</tspan></text>
+      <text x="12" y="90" font-size="11.5"><tspan font-weight="bold" fill="#2563ab">[UQ]</tspan> DepartmentName <tspan fill="#64748b">NVARCHAR(100)</tspan></text>
+      <text x="12" y="110" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> FloorNumber <tspan fill="#64748b">INT DEFAULT 1</tspan></text>
+      <text x="12" y="130" font-size="11.5">PhoneExtension <tspan fill="#64748b">VARCHAR(10) NULL</tspan></text>
+      <text x="12" y="150" font-size="11.5">IsActive <tspan fill="#64748b">BIT DEFAULT 1</tspan></text>
+      <text x="12" y="170" font-size="11.5">CreatedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+    </g>
+
+    <!-- TABLE 2: dbo.Doctors -->
+    <g transform="translate(355, 35)">
+      <rect width="275" height="248" rx="6" fill="#fff" stroke="#16304f" stroke-width="2"/>
+      <rect width="275" height="30" rx="5" fill="#16304f"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.Doctors</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> DoctorID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan></text>
+      <text x="12" y="70" font-size="11.5"><tspan font-weight="bold" fill="#2563ab">[UQ]</tspan> LicenseNumber <tspan fill="#64748b">VARCHAR(20)</tspan></text>
+      <text x="12" y="90" font-size="11.5">FirstName <tspan fill="#64748b">NVARCHAR(50) NOT NULL</tspan></text>
+      <text x="12" y="110" font-size="11.5">LastName <tspan fill="#64748b">NVARCHAR(50) NOT NULL</tspan></text>
+      <text x="12" y="130" font-size="11.5">Title <tspan fill="#64748b">NVARCHAR(40) DEFAULT</tspan></text>
+      <text x="12" y="150" font-size="11.5"><tspan font-weight="bold" fill="#dc2626">[FK]</tspan> DepartmentID <tspan fill="#64748b">INT -&gt; Departments</tspan></text>
+      <text x="12" y="170" font-size="11.5">Phone <tspan fill="#64748b">VARCHAR(20) NULL</tspan></text>
+      <text x="12" y="190" font-size="11.5">Email <tspan fill="#64748b">VARCHAR(100) NULL</tspan></text>
+      <text x="12" y="210" font-size="11.5">IsActive <tspan fill="#64748b">BIT DEFAULT 1</tspan></text>
+      <text x="12" y="230" font-size="11.5">HireDate <tspan fill="#64748b">DATE DEFAULT TODAY</tspan></text>
+    </g>
+
+    <!-- TABLE 4: dbo.ProcedureCatalog -->
+    <g transform="translate(705, 35)">
+      <rect width="265" height="225" rx="6" fill="#fff" stroke="#16304f" stroke-width="2"/>
+      <rect width="265" height="30" rx="5" fill="#16304f"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.ProcedureCatalog</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ProcedureTypeID <tspan fill="#64748b">INT IDENTITY</tspan></text>
+      <text x="12" y="70" font-size="11.5"><tspan font-weight="bold" fill="#2563ab">[UQ]</tspan> ProcedureCode <tspan fill="#64748b">VARCHAR(15)</tspan></text>
+      <text x="12" y="90" font-size="11.5">ProcedureName <tspan fill="#64748b">NVARCHAR(120)</tspan></text>
+      <text x="12" y="110" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> Category <tspan fill="#64748b">NVARCHAR(50)</tspan></text>
+      <text x="12" y="130" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> StandardFee <tspan fill="#64748b">DECIMAL(10,2)</tspan></text>
+      <text x="12" y="150" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> EstimatedDurationMin <tspan fill="#64748b">INT</tspan></text>
+      <text x="12" y="170" font-size="11.5">RequiresFasting <tspan fill="#64748b">BIT DEFAULT 0</tspan></text>
+      <text x="12" y="190" font-size="11.5">Description <tspan fill="#64748b">NVARCHAR(300) NULL</tspan></text>
+    </g>
+
+    <!-- TABLE 3: dbo.Patients -->
+    <g transform="translate(25, 325)">
+      <rect width="240" height="270" rx="6" fill="#fff" stroke="#16304f" stroke-width="2"/>
+      <rect width="240" height="30" rx="5" fill="#16304f"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.Patients</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> PatientID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan></text>
+      <text x="12" y="70" font-size="11.5"><tspan font-weight="bold" fill="#2563ab">[UQ]</tspan> NationalID <tspan fill="#64748b">CHAR(11) 11-digit</tspan></text>
+      <text x="12" y="90" font-size="11.5">FirstName <tspan fill="#64748b">NVARCHAR(50) NOT NULL</tspan></text>
+      <text x="12" y="110" font-size="11.5">LastName <tspan fill="#64748b">NVARCHAR(50) NOT NULL</tspan></text>
+      <text x="12" y="130" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> DateOfBirth <tspan fill="#64748b">DATE &lt;= TODAY</tspan></text>
+      <text x="12" y="150" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> Gender <tspan fill="#64748b">CHAR(1) ('M','F','O')</tspan></text>
+      <text x="12" y="170" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> BloodType <tspan fill="#64748b">VARCHAR(5) NULL</tspan></text>
+      <text x="12" y="190" font-size="11.5">Phone <tspan fill="#64748b">VARCHAR(20) NOT NULL</tspan></text>
+      <text x="12" y="210" font-size="11.5">Email / Address <tspan fill="#64748b">NVARCHAR NULL</tspan></text>
+      <text x="12" y="230" font-size="11.5">InsuranceProvider <tspan fill="#64748b">NVARCHAR(100)</tspan></text>
+      <text x="12" y="250" font-size="11.5">RegisteredAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+    </g>
+
+    <!-- TABLE 5: dbo.Examinations -->
+    <g transform="translate(355, 345)">
+      <rect width="280" height="285" rx="6" fill="#fff" stroke="#0d9488" stroke-width="2.5"/>
+      <rect width="280" height="30" rx="5" fill="#0f766e"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.Examinations</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ExaminationID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan></text>
+      <text x="12" y="70" font-size="11.5"><tspan font-weight="bold" fill="#dc2626">[FK]</tspan> PatientID <tspan fill="#64748b">INT -&gt; Patients</tspan></text>
+      <text x="12" y="90" font-size="11.5"><tspan font-weight="bold" fill="#dc2626">[FK]</tspan> DoctorID <tspan fill="#64748b">INT -&gt; Doctors</tspan></text>
+      <text x="12" y="110" font-size="11.5">ExaminationDate <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+      <text x="12" y="130" font-size="11.5">ChiefComplaint <tspan fill="#64748b">NVARCHAR(300)</tspan></text>
+      <text x="12" y="150" font-size="11.5">Diagnosis / ICD10Code <tspan fill="#64748b">NVARCHAR</tspan></text>
+      <text x="12" y="170" font-size="11.5">BloodPressure <tspan fill="#64748b">VARCHAR(15)</tspan></text>
+      <text x="12" y="190" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> HeartRateBPM <tspan fill="#64748b">INT (20..260)</tspan></text>
+      <text x="12" y="210" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> TemperatureC <tspan fill="#64748b">DECIMAL(4,1)</tspan></text>
+      <text x="12" y="230" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> Status <tspan fill="#64748b">NVARCHAR(20)</tspan></text>
+      <text x="12" y="250" font-size="11.5">TotalProcedureCost <tspan fill="#64748b">DECIMAL(10,2)</tspan></text>
+      <text x="12" y="270" font-size="11.5">FollowUpDate, Notes, CreatedBy, UpdatedAt</text>
+    </g>
+
+    <!-- TABLE 6: dbo.ExaminationProcedures -->
+    <g transform="translate(705, 345)">
+      <rect width="265" height="210" rx="6" fill="#fff" stroke="#0d9488" stroke-width="2.2"/>
+      <rect width="265" height="30" rx="5" fill="#0f766e"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.ExaminationProcedures</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ExamProcedureID <tspan fill="#64748b">INT IDENTITY</tspan></text>
+      <text x="12" y="70" font-size="11.5"><tspan font-weight="bold" fill="#dc2626">[FK]</tspan> ExaminationID <tspan fill="#64748b">INT -&gt; Examinations</tspan></text>
+      <text x="12" y="90" font-size="11.5"><tspan font-weight="bold" fill="#dc2626">[FK]</tspan> ProcedureTypeID <tspan fill="#64748b">INT -&gt; Catalog</tspan></text>
+      <text x="12" y="110" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> Quantity <tspan fill="#64748b">INT DEFAULT 1 (&gt;=1)</tspan></text>
+      <text x="12" y="130" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> AppliedFee <tspan fill="#64748b">DECIMAL(10,2)</tspan></text>
+      <text x="12" y="150" font-size="11.5">ResultSummary <tspan fill="#64748b">NVARCHAR(400)</tspan></text>
+      <text x="12" y="170" font-size="11.5"><tspan font-weight="bold" fill="#0d9488">[CK]</tspan> ProcedureStatus <tspan fill="#64748b">NVARCHAR(20)</tspan></text>
+      <text x="12" y="190" font-size="11.5">PerformedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+    </g>
+
+    <!-- TABLE 7: dbo.AppUsers -->
+    <g transform="translate(1025, 35)">
+      <rect width="195" height="245" rx="6" fill="#fff" stroke="#6d28d9" stroke-width="2"/>
+      <rect width="195" height="30" rx="5" fill="#5b21b6"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.AppUsers</text>
+      <text x="12" y="50" font-size="11"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> UserID <tspan fill="#64748b">INT IDENTITY</tspan></text>
+      <text x="12" y="70" font-size="11"><tspan font-weight="bold" fill="#2563ab">[UQ]</tspan> Username <tspan fill="#64748b">NVARCHAR(50)</tspan></text>
+      <text x="12" y="90" font-size="11">PasswordHash <tspan fill="#64748b">SHA-256</tspan></text>
+      <text x="12" y="110" font-size="11">FullName / RoleName</text>
+      <text x="12" y="130" font-size="11">IsAdmin <tspan fill="#64748b">BIT DEFAULT 0</tspan></text>
+      <text x="12" y="150" font-size="11">CanRead <tspan fill="#64748b">BIT DEFAULT 1</tspan></text>
+      <text x="12" y="170" font-size="11">CanInsert <tspan fill="#64748b">BIT DEFAULT 0</tspan></text>
+      <text x="12" y="190" font-size="11">CanUpdate <tspan fill="#64748b">BIT DEFAULT 0</tspan></text>
+      <text x="12" y="210" font-size="11">CanDelete <tspan fill="#64748b">BIT DEFAULT 0</tspan></text>
+      <text x="12" y="230" font-size="11">IsActive, CreatedAt</text>
+    </g>
+
+    <!-- TABLE 8: dbo.[Deleted Examination Records] -->
+    <g transform="translate(25, 650)">
+      <rect width="420" height="145" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <rect width="420" height="30" rx="5" fill="#b45309"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.[Deleted Examination Records] (Requirement 6)</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ArchiveID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan>  |  OriginalExaminationID <tspan fill="#64748b">INT</tspan></text>
+      <text x="12" y="72" font-size="11.5">PatientID, PatientFullName, DoctorID, DoctorFullName, ExaminationDate</text>
+      <text x="12" y="94" font-size="11.5">ChiefComplaint, Diagnosis, Status, TotalProcedureCost</text>
+      <text x="12" y="116" font-size="11.5">ProceduresSnapshot <tspan fill="#64748b">NVARCHAR(MAX)</tspan></text>
+      <text x="12" y="136" font-size="11.5">DeletedBy, DeletionReason, DeletedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+    </g>
+
+    <!-- TABLE 9: dbo.[Deleted Patient Records] -->
+    <g transform="translate(470, 650)">
+      <rect width="375" height="145" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <rect width="375" height="30" rx="5" fill="#b45309"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.[Deleted Patient Records] (Requirement 6)</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ArchiveID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan>  |  OriginalPatientID <tspan fill="#64748b">INT</tspan></text>
+      <text x="12" y="72" font-size="11.5">NationalID, FirstName, LastName, DateOfBirth, Gender</text>
+      <text x="12" y="94" font-size="11.5">Phone, InsuranceProvider</text>
+      <text x="12" y="116" font-size="11.5">DeletedBy, DeletionReason, DeletedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+    </g>
+
+    <!-- TABLE 10: dbo.ProcedureAuditLog -->
+    <g transform="translate(870, 650)">
+      <rect width="350" height="145" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+      <rect width="350" height="30" rx="5" fill="#334155"/>
+      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.ProcedureAuditLog (Trigger Audit)</text>
+      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> AuditID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan></text>
+      <text x="12" y="72" font-size="11.5">TableName <tspan fill="#64748b">NVARCHAR(60)</tspan>, RecordID <tspan fill="#64748b">INT</tspan></text>
+      <text x="12" y="94" font-size="11.5">OperationType <tspan fill="#64748b">VARCHAR(15) (INSERT/UPDATE/DELETE)</tspan></text>
+      <text x="12" y="116" font-size="11.5">OldValues, NewValues <tspan fill="#64748b">NVARCHAR(500)</tspan></text>
+      <text x="12" y="136" font-size="11.5">ChangedBy, ChangedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+    </g>
+  </svg>
+</div>
+
+</body>
+</html>
