@@ -58,7 +58,6 @@
 │       ├── LoginForm.cs                      # Login dialog
 │       └── MainForm.cs                       # Table editor, 5 reports, import/export, users & backup/restore
 ├── database/
-│   ├── 00_Run_All_Setup.sql                  # All-in-one SSMS installer (01 + 02 + 03)
 │   ├── 01_Create_Database_And_Tables.sql     # 10 tables, PK/FKs, constraints, defaults & indexes
 │   ├── 02_Triggers_Views_And_Procedures.sql  # 4 triggers, 1 view & 12 stored procedures
 │   └── 03_Seed_Sample_Data.sql               # Seed data & default RBAC accounts
