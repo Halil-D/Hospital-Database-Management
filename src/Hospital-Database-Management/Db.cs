@@ -78,7 +78,7 @@ public static class Db
     public static readonly string[] StandardTables =
     [
         "Examinations", "ExaminationProcedures", "Patients", "Doctors", "Departments",
-        "ProcedureCatalog", "[Deleted Examination Records]", "[Deleted Patient Records]", "ProcedureAuditLog"
+        "ProcedureCatalog", "[Deleted Examination Records]", "[Deleted Patient Records]", "[Deleted Doctor's List]", "ProcedureAuditLog"
     ];
 
     // Whitelist of every table name allowed to be interpolated into "SELECT * FROM dbo.{tableName}".
@@ -200,8 +200,8 @@ public static class Db
         return Query(s.ProcedureName, CommandType.StoredProcedure, [.. p]);
     }
 
-    // Safely deletes an Examination or Patient record by calling its dedicated archiving stored procedure
-    // (which snapshots the row into [Deleted ... Records] and logs who deleted it).
+    // Safely deletes an Examination, Patient, or Doctor record by calling its dedicated archiving stored procedure
+    // (which snapshots the row into [Deleted ...] and logs who deleted it).
     // Returns true if handled via stored procedure; returns false for other tables so MainForm falls back
     // to a regular SqlDataAdapter row deletion.
     public static bool DeleteArchivedRecord(string tableName, int id, string deletedBy)
@@ -210,6 +210,7 @@ public static class Db
         {
             "Examinations" => ("dbo.sp_DeleteExaminationRecord", "@ExaminationID"),
             "Patients" => ("dbo.sp_DeletePatientRecord", "@PatientID"),
+            "Doctors" => ("dbo.sp_DeleteDoctorRecord", "@DoctorID"),
             _ => null
         };
         if (target is null) return false;

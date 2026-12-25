@@ -16,34 +16,98 @@ namespace MedicalProcedureTracker;
 
 public sealed class LoginForm : Form
 {
-    // Input fields positioned manually inside the fixed-size dialog window.
-    private readonly TextBox _txtServer = new() { Location = new Point(110, 20), Width = 200 };
-    private readonly TextBox _txtUser = new() { Location = new Point(110, 55), Width = 200 };
-    private readonly TextBox _txtPass = new() { Location = new Point(110, 90), Width = 200, UseSystemPasswordChar = true }; // Mask typed password characters
+    // Input fields hosted in a DPI-aware TableLayoutPanel so labels never overlap text boxes.
+    private readonly TextBox _txtServer = new() { Dock = DockStyle.Fill };
+    private readonly TextBox _txtUser = new() { Dock = DockStyle.Fill };
+    private readonly TextBox _txtPass = new() { Dock = DockStyle.Fill, UseSystemPasswordChar = true }; // Mask typed password characters
 
     public LoginForm()
     {
         // Configure basic dialog window appearance (centered, non-resizable).
         Text = "Database Login";
-        ClientSize = new Size(340, 180);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
+        MinimizeBox = false;
 
-        // Add field labels alongside their corresponding text boxes.
-        Controls.AddRange(new Control[]
+        int S(int px) => LogicalToDeviceUnits(px);
+
+        _txtServer.MinimumSize = new Size(S(220), 0);
+        _txtServer.Margin = new Padding(0, 0, 0, S(10));
+        _txtUser.Margin = new Padding(0, 0, 0, S(10));
+        _txtPass.Margin = new Padding(0, 0, 0, S(14));
+
+        // 2-column grid: column 0 auto-sizes to the widest label ("SQL Server:") at any DPI/font scale,
+        // guaranteeing a clean gap before the text boxes in column 1.
+        TableLayoutPanel layout = new()
         {
-            new Label { Text = "SQL Server:", Location = new Point(20, 23), AutoSize = true }, _txtServer,
-            new Label { Text = "Username:", Location = new Point(20, 58), AutoSize = true }, _txtUser,
-            new Label { Text = "Password:", Location = new Point(20, 93), AutoSize = true }, _txtPass
-        });
+            ColumnCount = 2,
+            RowCount = 4,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Padding = new Padding(S(20), S(18), S(20), S(18))
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        for (int i = 0; i < 4; i++)
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        // Wire up Login and Exit buttons.
-        Button btnLogin = new() { Text = "Login", Location = new Point(110, 130), Size = new Size(95, 30) };
+        Label MakeLabel(string text, int bottomGap) => new()
+        {
+            Text = text,
+            AutoSize = true,
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(0, 0, S(12), S(bottomGap))
+        };
+
+        layout.Controls.Add(MakeLabel("SQL Server:", 10), 0, 0);
+        layout.Controls.Add(_txtServer, 1, 0);
+        layout.Controls.Add(MakeLabel("Username:", 10), 0, 1);
+        layout.Controls.Add(_txtUser, 1, 1);
+        layout.Controls.Add(MakeLabel("Password:", 14), 0, 2);
+        layout.Controls.Add(_txtPass, 1, 2);
+
+        // Wire up Login and Exit buttons aligned cleanly with the input column.
+        TableLayoutPanel buttons = new()
+        {
+            ColumnCount = 2,
+            RowCount = 1,
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Margin = Padding.Empty
+        };
+        buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        buttons.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        Button btnLogin = new()
+        {
+            Text = "Login",
+            AutoSize = true,
+            Dock = DockStyle.Top,
+            MinimumSize = new Size(S(95), S(30)),
+            Margin = new Padding(0, 0, S(5), 0)
+        };
         btnLogin.Click += OnLoginClick;
-        Button btnCancel = new() { Text = "Exit", Location = new Point(215, 130), Size = new Size(95, 30) };
+
+        Button btnCancel = new()
+        {
+            Text = "Exit",
+            AutoSize = true,
+            Dock = DockStyle.Top,
+            MinimumSize = new Size(S(95), S(30)),
+            Margin = new Padding(S(5), 0, 0, 0)
+        };
         btnCancel.Click += (_, _) => Close();
-        Controls.AddRange(new Control[] { btnLogin, btnCancel });
+
+        buttons.Controls.Add(btnLogin, 0, 0);
+        buttons.Controls.Add(btnCancel, 1, 0);
+        layout.Controls.Add(buttons, 1, 3);
+
+        Controls.Add(layout);
+        ClientSize = layout.GetPreferredSize(Size.Empty);
+        layout.Dock = DockStyle.Fill;
 
         // Pressing Enter triggers Login; pressing Escape triggers Exit.
         AcceptButton = btnLogin;

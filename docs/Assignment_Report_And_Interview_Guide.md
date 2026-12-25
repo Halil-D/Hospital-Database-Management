@@ -14,7 +14,7 @@ Hospitals and polyclinics conduct medical examinations where physicians evaluate
 3. **`Doctors` (1) — conducts — (N) `Examinations`**: A physician conducts multiple medical examinations; each examination has one attending doctor.
 4. **`Examinations` (M) — includes — (N) `ProcedureCatalog`** *(resolved into two 1:N relationships via **`ExaminationProcedures`**)*: A single examination may involve multiple medical procedures, and a catalog procedure is performed across many examinations. The associative table `ExaminationProcedures` captures `Quantity`, `AppliedFee`, `ResultSummary`, `ProcedureStatus`, and `PerformedAt`.
 5. **`AppUsers`**: Stores user credentials (SHA-256 password hash) and granular CRUD authorization flags (`IsAdmin`, `CanRead`, `CanInsert`, `CanUpdate`, `CanDelete`).
-6. **`[Deleted Examination Records]` & `[Deleted Patient Records]`**: Dedicated archive tables capturing full snapshots (including performed procedures, user who deleted the record, reason, and timestamp) whenever examination or patient records are deleted.
+6. **`[Deleted Examination Records]`, `[Deleted Patient Records]` & `[Deleted Doctor's List]`**: Dedicated archive tables capturing full snapshots (including performed procedures, user who deleted the record, reason, and timestamp) whenever examination, patient, or doctor records are deleted.
 7. **`ProcedureAuditLog`**: Trigger-managed audit table recording `INSERT`, `UPDATE`, and `DELETE` operations automatically.
 
 ---
@@ -36,6 +36,7 @@ All tables satisfy **Third Normal Form (3NF)**:
 | `dbo.AppUsers` | `UserID` | — | `UNIQUE(Username)`, `DEFAULT` boolean flags for `CanRead`, `CanInsert`, `CanUpdate`, `CanDelete`, `IsAdmin` |
 | `dbo.[Deleted Examination Records]` | `ArchiveID` | — | Stores `OriginalExaminationID`, patient/doctor names, `ProceduresSnapshot`, `DeletedBy`, `DeletionReason`, `DeletedAt` |
 | `dbo.[Deleted Patient Records]` | `ArchiveID` | — | Stores `OriginalPatientID`, `NationalID`, demographics, `DeletedBy`, `DeletionReason`, `DeletedAt` |
+| `dbo.[Deleted Doctor's List]` | `ArchiveID` | — | Stores `OriginalDoctorID`, `LicenseNumber`, `Title`, name, `DepartmentName`, `DeletedBy`, `DeletionReason`, `DeletedAt` |
 | `dbo.ProcedureAuditLog` | `AuditID` | — | Populated automatically by triggers with `OldValues`, `NewValues`, `OperationType`, `ChangedAt` |
 
 ---
@@ -83,6 +84,7 @@ All **5 reports** are implemented in `MainForm.cs` (Tab 3) using parameterized *
 
 - **`dbo.sp_DeleteExaminationRecord (@ExaminationID, @DeletedBy, @DeletionReason)`**: Wraps deletion inside a `TRY...CATCH` transaction, fires `trg_Examinations_InsteadOfDelete` to snapshot the examination and its procedures into **`dbo.[Deleted Examination Records]`**, and stamps the application username and deletion reason.
 - **`dbo.sp_DeletePatientRecord (@PatientID, @DeletedBy, @DeletionReason)`**: Archives any patient examinations into `dbo.[Deleted Examination Records]` and writes the deleted patient into **`dbo.[Deleted Patient Records]`** inside an atomic transaction.
+- **`dbo.sp_DeleteDoctorRecord (@DoctorID, @DeletedBy, @DeletionReason)`**: Archives any doctor examinations into `dbo.[Deleted Examination Records]` and writes the deleted doctor into **`dbo.[Deleted Doctor's List]`** inside an atomic transaction.
 
 ---
 

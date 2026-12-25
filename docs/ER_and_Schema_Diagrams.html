@@ -140,6 +140,9 @@
     <!-- Patients --archives_on_delete--> Deleted Patient Records -->
     <line x1="125" y1="445" x2="125" y2="605" stroke="#b45309" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
 
+    <!-- Doctors --archives_on_delete--> Deleted Doctor's List -->
+    <polyline points="535,165 535,195 488,195 488,605" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+
     <!-- AppUsers --creates/manages--> Examinations -->
     <line x1="910" y1="115" x2="755" y2="350" stroke="#6d28d9" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
 
@@ -219,18 +222,25 @@
     <text x="635" y="544" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#92400e">Archives</text>
 
     <!-- Deleted Examination Records -->
-    <rect x="495" y="605" width="280" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-    <text x="635" y="628" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#92400e">DELETED EXAMINATION RECORDS</text>
-    <text x="510" y="647" font-size="11.5" text-decoration="underline" font-weight="600">ArchiveID (PK)</text>
-    <text x="605" y="647" font-size="11.5">, OrigExamID, ProceduresSnapshot</text>
-    <text x="510" y="664" font-size="11.5">DeletedBy, DeletionReason, DeletedAt</text>
+    <rect x="515" y="605" width="280" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="655" y="628" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#92400e">DELETED EXAMINATION RECORDS</text>
+    <text x="530" y="647" font-size="11.5" text-decoration="underline" font-weight="600">ArchiveID (PK)</text>
+    <text x="625" y="647" font-size="11.5">, OrigExamID, ProceduresSnapshot</text>
+    <text x="530" y="664" font-size="11.5">DeletedBy, DeletionReason, DeletedAt</text>
 
     <!-- Deleted Patient Records -->
-    <rect x="25" y="605" width="240" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-    <text x="145" y="628" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#92400e">DELETED PATIENT RECORDS</text>
-    <text x="40" y="647" font-size="11.5" text-decoration="underline" font-weight="600">ArchiveID (PK)</text>
-    <text x="135" y="647" font-size="11.5">, OrigPatientID, NationalID</text>
-    <text x="40" y="664" font-size="11.5">DeletedBy, DeletionReason, DeletedAt</text>
+    <rect x="20" y="605" width="230" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="135" y="628" text-anchor="middle" font-weight="bold" font-size="13" fill="#92400e">DELETED PATIENT RECORDS</text>
+    <text x="32" y="647" font-size="11" text-decoration="underline" font-weight="600">ArchiveID (PK)</text>
+    <text x="120" y="647" font-size="11">, OrigPatientID, NationalID</text>
+    <text x="32" y="664" font-size="11">DeletedBy, DeletionReason, DeletedAt</text>
+
+    <!-- Deleted Doctor's List -->
+    <rect x="265" y="605" width="235" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="382" y="628" text-anchor="middle" font-weight="bold" font-size="13" fill="#92400e">DELETED DOCTOR'S LIST</text>
+    <text x="277" y="647" font-size="11" text-decoration="underline" font-weight="600">ArchiveID (PK)</text>
+    <text x="365" y="647" font-size="11">, OrigDoctorID, LicenseNo</text>
+    <text x="277" y="664" font-size="11">DeletedBy, DeletionReason, DeletedAt</text>
 
     <!-- ProcedureAuditLog -->
     <rect x="860" y="605" width="320" height="72" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
@@ -247,7 +257,7 @@
 <div class="section-card">
   <h2>2. Relational Database Schema Diagram (Requirement 2)</h2>
   <p class="desc">
-    Converted SQL Server relational schema showing all 10 tables in <strong>MedicalExamTrackingDB</strong>, Primary Keys (PK),
+    Converted SQL Server relational schema showing all 11 tables in <strong>MedicalExamTrackingDB</strong>, Primary Keys (PK),
     Foreign Keys (FK), Auto-Increment (IDENTITY), data types, constraints, and FK referential lines.
   </p>
 
@@ -387,37 +397,50 @@
 
     <!-- TABLE 8: dbo.[Deleted Examination Records] -->
     <g transform="translate(25, 650)">
-      <rect width="420" height="145" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-      <rect width="420" height="30" rx="5" fill="#b45309"/>
-      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.[Deleted Examination Records] (Requirement 6)</text>
-      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ArchiveID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan>  |  OriginalExaminationID <tspan fill="#64748b">INT</tspan></text>
-      <text x="12" y="72" font-size="11.5">PatientID, PatientFullName, DoctorID, DoctorFullName, ExaminationDate</text>
-      <text x="12" y="94" font-size="11.5">ChiefComplaint, Diagnosis, Status, TotalProcedureCost</text>
-      <text x="12" y="116" font-size="11.5">ProceduresSnapshot <tspan fill="#64748b">NVARCHAR(MAX)</tspan></text>
-      <text x="12" y="136" font-size="11.5">DeletedBy, DeletionReason, DeletedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+      <rect width="345" height="145" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <rect width="345" height="30" rx="5" fill="#b45309"/>
+      <text x="10" y="20" fill="#fff" font-weight="bold" font-size="12.5">dbo.[Deleted Examination Records]</text>
+      <text x="10" y="48" font-size="11"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ArchiveID <tspan fill="#64748b">INT IDENTITY</tspan> | OrigExamID <tspan fill="#64748b">INT</tspan></text>
+      <text x="10" y="68" font-size="11">PatientID, PatientFullName, DoctorID, DoctorFullName</text>
+      <text x="10" y="88" font-size="11">ExamDate, ChiefComplaint, Diagnosis, Status, Cost</text>
+      <text x="10" y="108" font-size="11">ProceduresSnapshot <tspan fill="#64748b">NVARCHAR(MAX)</tspan></text>
+      <text x="10" y="128" font-size="11">DeletedBy, DeletionReason, DeletedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
     </g>
 
     <!-- TABLE 9: dbo.[Deleted Patient Records] -->
-    <g transform="translate(470, 650)">
-      <rect width="375" height="145" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-      <rect width="375" height="30" rx="5" fill="#b45309"/>
-      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.[Deleted Patient Records] (Requirement 6)</text>
-      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ArchiveID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan>  |  OriginalPatientID <tspan fill="#64748b">INT</tspan></text>
-      <text x="12" y="72" font-size="11.5">NationalID, FirstName, LastName, DateOfBirth, Gender</text>
-      <text x="12" y="94" font-size="11.5">Phone, InsuranceProvider</text>
-      <text x="12" y="116" font-size="11.5">DeletedBy, DeletionReason, DeletedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+    <g transform="translate(385, 650)">
+      <rect width="270" height="145" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <rect width="270" height="30" rx="5" fill="#b45309"/>
+      <text x="10" y="20" fill="#fff" font-weight="bold" font-size="12.5">dbo.[Deleted Patient Records]</text>
+      <text x="10" y="48" font-size="11"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ArchiveID <tspan fill="#64748b">INT</tspan> | OriginalPatientID <tspan fill="#64748b">INT</tspan></text>
+      <text x="10" y="68" font-size="11">NationalID, FirstName, LastName</text>
+      <text x="10" y="88" font-size="11">DateOfBirth, Gender, Phone</text>
+      <text x="10" y="108" font-size="11">InsuranceProvider <tspan fill="#64748b">NVARCHAR(100)</tspan></text>
+      <text x="10" y="128" font-size="11">DeletedBy, DeletionReason, DeletedAt</text>
     </g>
 
-    <!-- TABLE 10: dbo.ProcedureAuditLog -->
-    <g transform="translate(870, 650)">
-      <rect width="350" height="145" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
-      <rect width="350" height="30" rx="5" fill="#334155"/>
-      <text x="12" y="20" fill="#fff" font-weight="bold" font-size="13">dbo.ProcedureAuditLog (Trigger Audit)</text>
-      <text x="12" y="50" font-size="11.5"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> AuditID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan></text>
-      <text x="12" y="72" font-size="11.5">TableName <tspan fill="#64748b">NVARCHAR(60)</tspan>, RecordID <tspan fill="#64748b">INT</tspan></text>
-      <text x="12" y="94" font-size="11.5">OperationType <tspan fill="#64748b">VARCHAR(15) (INSERT/UPDATE/DELETE)</tspan></text>
-      <text x="12" y="116" font-size="11.5">OldValues, NewValues <tspan fill="#64748b">NVARCHAR(500)</tspan></text>
-      <text x="12" y="136" font-size="11.5">ChangedBy, ChangedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
+    <!-- TABLE 10: dbo.[Deleted Doctor's List] -->
+    <g transform="translate(670, 650)">
+      <rect width="265" height="145" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <rect width="265" height="30" rx="5" fill="#b45309"/>
+      <text x="10" y="20" fill="#fff" font-weight="bold" font-size="12.5">dbo.[Deleted Doctor's List]</text>
+      <text x="10" y="48" font-size="11"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> ArchiveID <tspan fill="#64748b">INT</tspan> | OriginalDoctorID <tspan fill="#64748b">INT</tspan></text>
+      <text x="10" y="68" font-size="11">LicenseNumber, Title, FirstName, LastName</text>
+      <text x="10" y="88" font-size="11">DepartmentID, DepartmentName</text>
+      <text x="10" y="108" font-size="11">Phone, Email, HireDate</text>
+      <text x="10" y="128" font-size="11">DeletedBy, DeletionReason, DeletedAt</text>
+    </g>
+
+    <!-- TABLE 11: dbo.ProcedureAuditLog -->
+    <g transform="translate(950, 650)">
+      <rect width="270" height="145" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+      <rect width="270" height="30" rx="5" fill="#334155"/>
+      <text x="10" y="20" fill="#fff" font-weight="bold" font-size="12.5">dbo.ProcedureAuditLog (Trigger Audit)</text>
+      <text x="10" y="48" font-size="11"><tspan font-weight="bold" fill="#b45309">[PK]</tspan> AuditID <tspan fill="#64748b">INT IDENTITY(1,1)</tspan></text>
+      <text x="10" y="68" font-size="11">TableName <tspan fill="#64748b">NVARCHAR(60)</tspan>, RecordID <tspan fill="#64748b">INT</tspan></text>
+      <text x="10" y="88" font-size="11">OperationType <tspan fill="#64748b">VARCHAR(15) (INS/UPD/DEL)</tspan></text>
+      <text x="10" y="108" font-size="11">OldValues, NewValues <tspan fill="#64748b">NVARCHAR(500)</tspan></text>
+      <text x="10" y="128" font-size="11">ChangedBy, ChangedAt <tspan fill="#64748b">DATETIME2(0)</tspan></text>
     </g>
   </svg>
 </div>

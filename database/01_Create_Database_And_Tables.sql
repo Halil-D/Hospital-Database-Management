@@ -3,12 +3,13 @@
    ============================================================================
    Purpose:
      Creates the [MedicalExamTrackingDB] database (if it does not already exist)
-     and rebuilds all 10 tables from scratch:
+     and rebuilds all 11 tables from scratch:
        - Core clinical data : Departments, Doctors, Patients, ProcedureCatalog,
                               Examinations, ExaminationProcedures
        - App security       : AppUsers
        - History & auditing : [Deleted Examination Records],
-                              [Deleted Patient Records], ProcedureAuditLog
+                              [Deleted Patient Records], [Deleted Doctor's List],
+                              ProcedureAuditLog
      Also creates 3 covering indexes to speed up name lookups and joins.
 
    Note: Re-running this script drops and recreates all tables (wiping data).
@@ -30,7 +31,7 @@ GO
 DROP TABLE IF EXISTS
     dbo.ExaminationProcedures, dbo.Examinations, dbo.ProcedureCatalog,
     dbo.Doctors, dbo.Patients, dbo.Departments,
-    dbo.[Deleted Examination Records], dbo.[Deleted Patient Records],
+    dbo.[Deleted Examination Records], dbo.[Deleted Patient Records], dbo.[Deleted Doctor's List],
     dbo.ProcedureAuditLog, dbo.AppUsers;
 GO
 
@@ -198,7 +199,28 @@ CREATE TABLE dbo.[Deleted Patient Records] (
 );
 
 -- ----------------------------------------------------------------------------
--- 10. ProcedureAuditLog: Append-only change history written by triggers to track
+-- 10. [Deleted Doctor's List]: Read-only archive populated by sp_DeleteDoctorRecord
+--     before a doctor row is removed from dbo.Doctors.
+-- ----------------------------------------------------------------------------
+CREATE TABLE dbo.[Deleted Doctor's List] (
+    ArchiveID        INT IDENTITY PRIMARY KEY,
+    OriginalDoctorID INT           NOT NULL,
+    LicenseNumber    VARCHAR(20)   NOT NULL,
+    Title            NVARCHAR(40)  NOT NULL,
+    FirstName        NVARCHAR(50)  NOT NULL,
+    LastName         NVARCHAR(50)  NOT NULL,
+    DepartmentID     INT           NOT NULL,
+    DepartmentName   NVARCHAR(100) NOT NULL,
+    Phone            VARCHAR(20)   NULL,
+    Email            VARCHAR(100)  NULL,
+    HireDate         DATE          NOT NULL,
+    DeletedBy        NVARCHAR(50)  NOT NULL DEFAULT SUSER_SNAME(),
+    DeletionReason   NVARCHAR(250) NULL,
+    DeletedAt        DATETIME2(0)  NOT NULL DEFAULT SYSDATETIME()
+);
+
+-- ----------------------------------------------------------------------------
+-- 11. ProcedureAuditLog: Append-only change history written by triggers to track
 --     inserts, updates, and deletes across Examinations, ExaminationProcedures,
 --     and AppUsers.
 -- ----------------------------------------------------------------------------

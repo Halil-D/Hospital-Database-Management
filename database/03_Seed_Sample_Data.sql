@@ -39,7 +39,7 @@ VALUES
     ('RADI', N'Radiology & Imaging', 0, '1010', 1),
     ('PULM', N'Pulmonology',         2, '2204', 1);
 
-/* 3. Doctors (assigned DoctorID 1 through 7; DepartmentID links to Departments above) */
+/* 3. Doctors (assigned DoctorID 1 through 9; #8 and #9 are archived below into [Deleted Doctor's List]) */
 INSERT INTO dbo.Doctors (LicenseNumber, FirstName, LastName, Title, DepartmentID, Phone, Email, HireDate)
 VALUES
     ('MED-2014-001', N'Selim',  N'Arslan',   N'Prof. Dr.',      1, '0532-111-2233', 'selim.arslan@hospital.org',   '2016-03-15'),
@@ -48,7 +48,9 @@ VALUES
     ('MED-2015-088', N'Deniz',  N'Şahin',    N'Prof. Dr.',      3, '0536-444-5566', 'deniz.sahin@hospital.org',    '2017-01-10'),
     ('MED-2020-219', N'Emre',   N'Çelik',    N'Specialist Dr.', 4, '0537-555-6677', 'emre.celik@hospital.org',     '2021-07-12'),
     ('MED-2019-164', N'Selin',  N'Arslan',   N'Specialist Dr.', 5, '0538-666-7788', 'selin.arslan@hospital.org',   '2020-02-03'),
-    ('MED-2016-073', N'Hakan',  N'Yıldırım', N'Assoc. Prof.',   6, '0539-777-8899', 'hakan.yildirim@hospital.org', '2018-11-18');
+    ('MED-2016-073', N'Hakan',  N'Yıldırım', N'Assoc. Prof.',   6, '0539-777-8899', 'hakan.yildirim@hospital.org', '2018-11-18'),
+    ('MED-2011-019', N'Kemal',  N'Aydın',    N'Prof. Dr.',      2, '0530-888-9900', 'kemal.aydin@hospital.org',    '2014-06-01'),
+    ('MED-2021-310', N'Elif',   N'Yıldız',   N'Specialist Dr.', 3, '0541-999-0011', 'elif.yildiz@hospital.org',    '2022-04-11');
 
 /* 4. Patients (assigned PatientID 1 through 8; includes duplicate first/last names to test name filters) */
 INSERT INTO dbo.Patients (NationalID, FirstName, LastName, DateOfBirth, Gender, BloodType, Phone, Email, Address, InsuranceProvider)
@@ -125,12 +127,24 @@ GO
 
 /* ----------------------------------------------------------------------------
    8. Archive Demo:
-   Exercises sp_DeleteExaminationRecord + trg_Examinations_InsteadOfDelete on
-   Examination #10 so [Deleted Examination Records] and Report 5 immediately
-   have a sample archived record out of the box.
+   - Exercises sp_DeleteExaminationRecord + trg_Examinations_InsteadOfDelete on
+     Examination #10 so [Deleted Examination Records] and Report 5 immediately
+     have a sample archived record out of the box.
+   - Exercises sp_DeleteDoctorRecord on Doctors #8 and #9 so [Deleted Doctor's List]
+     immediately has 2 sample archived doctor records out of the box.
    ---------------------------------------------------------------------------- */
 EXEC dbo.sp_DeleteExaminationRecord
     @ExaminationID  = 10,
     @DeletedBy      = N'Admin',
     @DeletionReason = N'Duplicate reception booking cleaned up and archived';
+
+EXEC dbo.sp_DeleteDoctorRecord
+    @DoctorID       = 8,
+    @DeletedBy      = N'Admin',
+    @DeletionReason = N'Retired from active hospital service';
+
+EXEC dbo.sp_DeleteDoctorRecord
+    @DoctorID       = 9,
+    @DeletedBy      = N'Admin',
+    @DeletionReason = N'Transferred to Ankara City Hospital';
 GO

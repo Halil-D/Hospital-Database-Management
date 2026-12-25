@@ -6,7 +6,7 @@
        - Section A: 4 Triggers (auto cost recalculation, update auditing,
                     examination delete archiving, and protecting the Admin user)
        - Section B: 1 Summary View (joins exams with patient, doctor, department)
-       - Section C: 2 Safe-Delete & Archiving Procedures (exams and patients)
+       - Section C: 3 Safe-Delete & Archiving Procedures (exams, patients, and doctors)
        - Section D: 5 Parameterized Report Procedures (called by the Reports tab)
        - Section E: 2 Bulk-Import Upsert Procedures (update-or-insert by natural key)
        - Section F: 3 Auth, User Management & Backup Procedures
@@ -98,7 +98,7 @@ GO
 -- Intercepts EVERY DELETE against dbo.Examinations so clinical history is never
 -- silently lost:
 --   1. Reads optional DeletedBy / DeletionReason metadata passed via SESSION_CONTEXT
---      by sp_DeleteExaminationRecord or sp_DeletePatientRecord (falls back to SQL login).
+--      by sp_DeleteExaminationRecord, sp_DeletePatientRecord, or sp_DeleteDoctorRecord (falls back to SQL login).
 --   2. Copies the examination + denormalized patient/doctor names + a STRING_AGG snapshot
 --      of all attached procedures into dbo.[Deleted Examination Records].
 --   3. Logs the deletion to dbo.ProcedureAuditLog.
@@ -265,6 +265,57 @@ BEGIN
 
         -- Step 3: Remove the patient now that all dependent exams are archived and gone.
         DELETE FROM dbo.Patients WHERE PatientID = @PatientID;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK;
+        EXEC sys.sp_set_session_context N'DeletedBy', NULL;
+        EXEC sys.sp_set_session_context N'DeletionReason', NULL;
+        THROW;
+    END CATCH
+END
+GO
+
+-- ----------------------------------------------------------------------------
+-- sp_DeleteDoctorRecord:
+-- Safely removes a doctor inside a single transaction:
+--   1. Deletes (and archives via trigger) all of the doctor's Examinations first
+--      so the foreign key on Examinations.DoctorID is satisfied and no exam is lost.
+--   2. Copies the doctor's profile and department name into dbo.[Deleted Doctor's List].
+--   3. Deletes the row from dbo.Doctors.
+-- ----------------------------------------------------------------------------
+CREATE OR ALTER PROCEDURE dbo.sp_DeleteDoctorRecord
+    @DoctorID INT, @DeletedBy NVARCHAR(50) = N'Admin', @DeletionReason NVARCHAR(250) = N'Doctor record removed'
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM dbo.Doctors WHERE DoctorID = @DoctorID)
+        THROW 50012, N'Doctor record not found.', 1;
+
+    BEGIN TRY
+        BEGIN TRAN;
+        -- Step 1: Archive & remove all examinations linked to this doctor (triggers trg_Examinations_InsteadOfDelete).
+        DECLARE @CascadeReason NVARCHAR(250) = CONCAT(N'Cascade from Doctor deletion: ', ISNULL(@DeletionReason, N''));
+        EXEC sys.sp_set_session_context N'DeletedBy', @DeletedBy;
+        EXEC sys.sp_set_session_context N'DeletionReason', @CascadeReason;
+        DELETE FROM dbo.Examinations WHERE DoctorID = @DoctorID;
+        EXEC sys.sp_set_session_context N'DeletedBy', NULL;
+        EXEC sys.sp_set_session_context N'DeletionReason', NULL;
+
+        -- Step 2: Snapshot the doctor record into [Deleted Doctor's List].
+        INSERT INTO dbo.[Deleted Doctor's List]
+            (OriginalDoctorID, LicenseNumber, Title, FirstName, LastName, DepartmentID, DepartmentName,
+             Phone, Email, HireDate, DeletedBy, DeletionReason, DeletedAt)
+        SELECT doc.DoctorID, doc.LicenseNumber, doc.Title, doc.FirstName, doc.LastName,
+               doc.DepartmentID, dept.DepartmentName, doc.Phone, doc.Email, doc.HireDate,
+               ISNULL(NULLIF(@DeletedBy, N''), SUSER_SNAME()),
+               ISNULL(NULLIF(@DeletionReason, N''), N'Deleted via sp_DeleteDoctorRecord'), SYSDATETIME()
+        FROM dbo.Doctors doc
+        JOIN dbo.Departments dept ON doc.DepartmentID = dept.DepartmentID
+        WHERE doc.DoctorID = @DoctorID;
+
+        -- Step 3: Remove the doctor now that all dependent exams are archived and gone.
+        DELETE FROM dbo.Doctors WHERE DoctorID = @DoctorID;
         COMMIT;
     END TRY
     BEGIN CATCH

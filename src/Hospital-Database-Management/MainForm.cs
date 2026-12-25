@@ -32,34 +32,58 @@ public sealed class MainForm : Form
     private bool _viewingReport;
 
     // Dropdown selectors for choosing a table, a report, or a report's combo filter (Status/Category).
-    private readonly ComboBox _cmbTables = new() { Width = 220, DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(4, 4, 8, 4) };
-    private readonly ComboBox _cmbReports = new() { Width = 205, DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(4, 4, 8, 4) };
-    private readonly ComboBox _cmbFilter = new() { Width = 130, DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(3, 4, 6, 4) };
+    private readonly ComboBox _cmbTables;
+    private readonly ComboBox _cmbReports;
+    private readonly ComboBox _cmbFilter;
 
     // Dynamic report filter controls — shown/hidden per report by UpdateReportFilterInputs().
-    private readonly Label _lblFirst = Lbl("First:"), _lblLast = Lbl("Last:"), _lblExtra = Lbl("Filter:"), _lblCombo = Lbl("Status:"), _lblFrom = Lbl("From:"), _lblTo = Lbl("To:");
-    private readonly TextBox _txtFirst = Box(85, "First Name"), _txtLast = Box(85, "Last Name"), _txtExtra = Box(105, "Filter");
-    private readonly DateTimePicker _dtpFrom = Dtp(), _dtpTo = Dtp();
+    private readonly Label _lblFirst, _lblLast, _lblExtra, _lblCombo, _lblFrom, _lblTo;
+    private readonly TextBox _txtFirst, _txtLast, _txtExtra;
+    private readonly DateTimePicker _dtpFrom, _dtpTo;
 
     // Backup/Restore path input (Import/Export & Backup tab).
-    private readonly TextBox _txtBak = Box(250, "Default SQL backup path");
+    private readonly TextBox _txtBak;
 
     // New user creation controls (Users [Admin] tab).
-    private readonly TextBox _txtNewUser = Box(110, "Username"), _txtNewPass = Box(110, "Password", true), _txtNewFull = Box(145, "Full Name");
-    private readonly CheckBox _chkRead = Chk("Read", true), _chkInsert = Chk("Insert"), _chkUpdate = Chk("Update"), _chkDelete = Chk("Delete");
+    private readonly TextBox _txtNewUser, _txtNewPass, _txtNewFull;
+    private readonly CheckBox _chkRead, _chkInsert, _chkUpdate, _chkDelete;
 
-    // Shared grid action buttons, the central data grid, and the bottom status bar label.
+    // Shared grid action buttons, tabbed toolbar, central data grid, and bottom status bar label.
     private readonly Button _btnSave;
     private readonly Button _btnDelete;
-    private readonly DataGridView _grid = new() { Dock = DockStyle.Fill, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill };
+    private readonly TabControl _tabs = new() { Dock = DockStyle.Top };
+    private readonly DataGridView _grid = new()
+    {
+        Dock = DockStyle.Fill,
+        AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+        ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+    };
     private readonly ToolStripStatusLabel _statusLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
 
     public MainForm()
     {
         Text = $"MedicalExamTrackingDB — {UserSession.CurrentUser}";
-        ClientSize = new Size(1120, 620);
-        MinimumSize = new Size(920, 500);
+        Rectangle workArea = Screen.FromControl(this).WorkingArea;
+        ClientSize = new Size(Math.Min(S(1180), Math.Max(S(920), workArea.Width - S(40))), Math.Min(S(640), Math.Max(S(500), workArea.Height - S(60))));
+        MinimumSize = new Size(Math.Min(S(920), workArea.Width), Math.Min(S(500), workArea.Height));
         StartPosition = FormStartPosition.CenterScreen;
+
+        _grid.RowTemplate.Height = Math.Max(_grid.RowTemplate.Height, S(24));
+
+        // Initialize DPI-scaled toolbar inputs and filter controls.
+        _cmbTables = Cmb(225);
+        _cmbReports = Cmb(215);
+        _cmbFilter = Cmb(145);
+
+        _lblFirst = Lbl("First:"); _lblLast = Lbl("Last:"); _lblExtra = Lbl("Filter:");
+        _lblCombo = Lbl("Status:"); _lblFrom = Lbl("From:"); _lblTo = Lbl("To:");
+        _txtFirst = Box(95, "First Name"); _txtLast = Box(95, "Last Name"); _txtExtra = Box(115, "Filter");
+        _dtpFrom = Dtp(); _dtpTo = Dtp();
+
+        _txtBak = Box(250, "Default SQL backup path");
+
+        _txtNewUser = Box(115, "Username"); _txtNewPass = Box(115, "Password", true); _txtNewFull = Box(150, "Full Name");
+        _chkRead = Chk("Read", true); _chkInsert = Chk("Insert"); _chkUpdate = Chk("Update"); _chkDelete = Chk("Delete");
 
         // Create Save & Delete buttons once so BindGrid() can toggle their Enabled state
         // depending on whether the user is viewing a writable table, a read-only table, or a report.
@@ -69,6 +93,7 @@ public sealed class MainForm : Form
         InitializeEvents();
         BuildLayout();
         UpdateReportFilterInputs();
+        UpdateTabsHeight();
 
         // Automatically load the first table on startup if the user has Read permission.
         if (UserSession.CanRead) LoadTable();
@@ -113,27 +138,38 @@ public sealed class MainForm : Form
     private void BuildLayout()
     {
         // Top header displaying the signed-in user's permissions and a "Switch User" button.
-        Panel header = new() { Dock = DockStyle.Top, Height = 36, Padding = new Padding(10, 5, 10, 4) };
-        Button btnSwitch = Btn("Switch User", 100, true, (_, _) => { UserSession.Reset(); LogoutRequested = true; Close(); });
-        btnSwitch.Dock = DockStyle.Right;
-        header.Controls.Add(new Label { Text = UserSession.Summary(), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft });
-        header.Controls.Add(btnSwitch);
+        TableLayoutPanel header = new()
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            RowCount = 1,
+            Padding = Pad(10, 4, 10, 4)
+        };
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-        // Tabbed ribbon hosting the 4 feature areas.
-        TabControl tabs = new() { Dock = DockStyle.Top, Height = 74 };
+        Button btnSwitch = Btn("Switch User", 100, true, (_, _) => { UserSession.Reset(); LogoutRequested = true; Close(); });
+        btnSwitch.Margin = Padding.Empty;
+        header.Controls.Add(new Label { Text = UserSession.Summary(), AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        header.Controls.Add(btnSwitch, 1, 0);
+
+        // Tabbed ribbon hosting the 4 feature areas (height adapts dynamically to DPI and wrapped controls).
+        _tabs.Height = S(84);
 
         // Tab 1: Direct table browsing and CRUD editing.
-        AddTab(tabs, "Tables", Lbl("Table:"), _cmbTables, Btn("Refresh", 90, UserSession.CanRead, (_, _) => LoadTable()), _btnSave, _btnDelete);
+        AddTab("Tables", Lbl("Table:"), _cmbTables, Btn("Refresh", 90, UserSession.CanRead, (_, _) => LoadTable()), _btnSave, _btnDelete);
 
         // Tab 2: Parameterized clinical & audit reports + Excel/Word export buttons.
-        AddTab(tabs, "Reports", Lbl("Report:"), _cmbReports, _lblFirst, _txtFirst, _lblLast, _txtLast, _lblExtra, _txtExtra,
+        AddTab("Reports", Lbl("Report:"), _cmbReports, _lblFirst, _txtFirst, _lblLast, _txtLast, _lblExtra, _txtExtra,
             _lblCombo, _cmbFilter, _lblFrom, _dtpFrom, _lblTo, _dtpTo,
             Btn("Search", 66, UserSession.CanRead, (_, _) => RunReport()),
-            Btn(".XLS", 52, UserSession.CanRead, (_, _) => SaveReport("xls")),
-            Btn(".DOC", 52, UserSession.CanRead, (_, _) => SaveReport("doc")));
+            Btn(".XLS", 56, UserSession.CanRead, (_, _) => SaveReport("xls")),
+            Btn(".DOC", 56, UserSession.CanRead, (_, _) => SaveReport("doc")));
 
         // Tab 3: Bulk CSV/TXT/XLS import, CSV/TXT export, and Admin-only SQL backup/restore.
-        AddTab(tabs, "Import / Export & Backup",
+        AddTab("Import / Export & Backup",
             Btn("Import CSV/TXT/XLS", 140, UserSession.CanInsert, (_, _) => ImportFile()),
             Btn("Export CSV/TXT", 115, UserSession.CanRead, (_, _) => ExportFile()),
             Lbl("Backup (.bak):"), _txtBak,
@@ -147,32 +183,50 @@ public sealed class MainForm : Form
 
         // Tab 4 (Admin only): Quick form to create new application accounts with custom permissions.
         if (UserSession.IsAdmin)
-            AddTab(tabs, "Users (Admin)", Lbl("New User:"), _txtNewUser, _txtNewPass, _txtNewFull, _chkRead, _chkInsert, _chkUpdate, _chkDelete,
+            AddTab("Users (Admin)", Lbl("New User:"), _txtNewUser, _txtNewPass, _txtNewFull, _chkRead, _chkInsert, _chkUpdate, _chkDelete,
                 Btn("Create User", 105, true, (_, _) => CreateUser()));
 
-        // Automatically switch the main grid between table mode and report mode when changing tabs.
-        tabs.SelectedIndexChanged += (_, _) =>
+        // Resize the ribbon to fit the active tab's controls and switch grid mode when changing tabs.
+        _tabs.SelectedIndexChanged += (_, _) =>
         {
-            if (tabs.SelectedIndex == 0 && _viewingReport) LoadTable();
-            else if (tabs.SelectedIndex == 1 && !_viewingReport) RunReport();
+            UpdateTabsHeight();
+            if (_tabs.SelectedIndex == 0 && _viewingReport) LoadTable();
+            else if (_tabs.SelectedIndex == 1 && !_viewingReport) RunReport();
         };
+        _tabs.SizeChanged += (_, _) => UpdateTabsHeight();
 
         StatusStrip statusBar = new();
         statusBar.Items.Add(_statusLabel);
 
         // WinForms processes Dock layout from back-to-front (last added docks first), so adding
-        // _grid (Fill) first and header/tabs/statusBar after ensures _grid fills only the remaining center area.
-        Controls.AddRange(new Control[] { _grid, tabs, header, statusBar });
+        // _grid (Fill) first and header/_tabs/statusBar after ensures _grid fills only the remaining center area.
+        Controls.AddRange(new Control[] { _grid, _tabs, header, statusBar });
     }
 
-    // Helper that creates a TabPage containing a single horizontally scrollable FlowLayoutPanel toolbar.
-    private static void AddTab(TabControl tabs, string title, params Control[] controls)
+    // Helper that creates a TabPage containing a wrapping, DPI-padded FlowLayoutPanel toolbar.
+    private void AddTab(string title, params Control[] controls)
     {
-        FlowLayoutPanel bar = new() { Dock = DockStyle.Fill, Padding = new Padding(6, 8, 6, 4), WrapContents = false, AutoScroll = true };
+        FlowLayoutPanel bar = new() { Dock = DockStyle.Fill, Padding = Pad(6, 5, 6, 5), WrapContents = true, AutoScroll = false };
         bar.Controls.AddRange(controls);
         TabPage page = new(title);
         page.Controls.Add(bar);
-        tabs.TabPages.Add(page);
+        _tabs.TabPages.Add(page);
+    }
+
+    // Dynamically sizes the TabControl height to fit the active tab's toolbar controls (including tab
+    // header chrome and any wrapped rows) so toolbar items never get clipped under the DataGridView.
+    private void UpdateTabsHeight()
+    {
+        if (_tabs.SelectedTab is not { Controls: [FlowLayoutPanel bar, ..] } page) return;
+        Rectangle display = _tabs.DisplayRectangle;
+        if (display.Width <= 0) return;
+
+        int chromeHeight = _tabs.Height - display.Height;
+        int availWidth = Math.Max(1, display.Width - page.Padding.Horizontal);
+        int contentHeight = bar.GetPreferredSize(new Size(availWidth, 0)).Height;
+        int targetHeight = chromeHeight + page.Padding.Vertical + contentHeight + S(2);
+        if (_tabs.Height != targetHeight)
+            _tabs.Height = targetHeight;
     }
 
     // Shows or hides the report filter controls (First/Last name, extra text box, combo dropdown,
@@ -194,6 +248,7 @@ public sealed class MainForm : Form
         }
 
         _lblFrom.Visible = _dtpFrom.Visible = _lblTo.Visible = _dtpTo.Visible = s.UsesDateRange;
+        UpdateTabsHeight();
     }
 
     // Replaces the DataGridView's data source and updates edit/button permissions in one consistent place.
@@ -279,8 +334,8 @@ public sealed class MainForm : Form
     }
 
     // Deletes the currently highlighted row after confirmation.
-    // For Examinations and Patients, routes through archiving stored procedures so the deleted data
-    // is preserved in [Deleted Examination Records] / [Deleted Patient Records].
+    // For Examinations, Patients, and Doctors, routes through archiving stored procedures so the deleted data
+    // is preserved in [Deleted Examination Records] / [Deleted Patient Records] / [Deleted Doctor's List].
     private void DeleteSelected()
     {
         if (_viewingReport || Db.IsReadOnlyTable(_cmbTables.Text) || _grid.CurrentRow is null || _grid.CurrentRow.IsNewRow) return;
@@ -294,7 +349,7 @@ public sealed class MainForm : Form
 
         RunSafe(() =>
         {
-            // Try the archiving stored procedure first; for non-archived tables (like Doctors or Departments),
+            // Try the archiving stored procedure first; for non-archived tables (like Departments or ProcedureCatalog),
             // remove the row from the grid and let SqlDataAdapter issue a normal DELETE.
             if (!Db.DeleteArchivedRecord(_cmbTables.Text, id, UserSession.CurrentUser)) { _grid.Rows.Remove(_grid.CurrentRow); _adapter?.Update(_dt); }
             LoadTable();
@@ -362,16 +417,38 @@ public sealed class MainForm : Form
         return sfd.ShowDialog() == DialogResult.OK ? sfd.FileName : null;
     }
 
+    protected override void OnLoad(EventArgs e) { base.OnLoad(e); UpdateTabsHeight(); }
+    protected override void OnShown(EventArgs e) { base.OnShown(e); UpdateTabsHeight(); }
+    protected override void OnDpiChanged(DpiChangedEventArgs e) { base.OnDpiChanged(e); UpdateTabsHeight(); }
+
     // Release unmanaged ADO.NET resources held by the active SqlDataAdapter and DataTable on window close.
     protected override void Dispose(bool disposing) { if (disposing) { _adapter?.Dispose(); _dt.Dispose(); } base.Dispose(disposing); }
 
     // Wraps UI actions so any SQL/IO exception is shown cleanly in a MessageBox instead of crashing the app.
     private static void RunSafe(Action action) { try { action(); } catch (Exception ex) { MessageBox.Show(ex.Message); } }
 
-    // --- Compact UI control factory helpers used throughout BuildLayout() and field initializers ---
-    private static Label Lbl(string text) => new() { Text = text, AutoSize = true, Margin = new Padding(6, 7, 2, 0) };
-    private static TextBox Box(int w, string hint, bool pwd = false) => new() { Width = w, PlaceholderText = hint, UseSystemPasswordChar = pwd, Margin = new Padding(3, 4, 6, 4) };
-    private static CheckBox Chk(string text, bool on = false) => new() { Text = text, Checked = on, AutoSize = true, Margin = new Padding(6, 6, 4, 4) };
-    private static DateTimePicker Dtp() => new() { Width = 105, Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false, Margin = new Padding(2, 4, 6, 4) };
-    private static Button Btn(string text, int w, bool en, EventHandler fn) { Button b = new() { Text = text, Size = new Size(w, 26), Enabled = en, Margin = new Padding(4, 3, 4, 3) }; b.Click += fn; return b; }
+    // --- DPI-aware UI control factory helpers used throughout MainForm() and BuildLayout() ---
+    private int S(int px) => LogicalToDeviceUnits(px);
+    private Padding Pad(int l, int t, int r, int b) => new(S(l), S(t), S(r), S(b));
+    private Label Lbl(string text) => new() { Text = text, AutoSize = true, Anchor = AnchorStyles.Left, Margin = Pad(6, 4, 2, 4) };
+    private ComboBox Cmb(int w) => new() { Width = S(w), DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Left, Margin = Pad(4, 4, 8, 4) };
+    private TextBox Box(int w, string hint, bool pwd = false) => new() { Width = S(w), PlaceholderText = hint, UseSystemPasswordChar = pwd, Anchor = AnchorStyles.Left, Margin = Pad(3, 4, 6, 4) };
+    private CheckBox Chk(string text, bool on = false) => new() { Text = text, Checked = on, AutoSize = true, Anchor = AnchorStyles.Left, Margin = Pad(6, 4, 4, 4) };
+    private DateTimePicker Dtp() => new() { Width = S(120), Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false, Anchor = AnchorStyles.Left, Margin = Pad(2, 4, 6, 4) };
+    private Button Btn(string text, int minWidth, bool en, EventHandler fn)
+    {
+        Button b = new()
+        {
+            Text = text,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(S(minWidth), S(28)),
+            Padding = Pad(8, 0, 8, 0),
+            Enabled = en,
+            Anchor = AnchorStyles.Left,
+            Margin = Pad(4, 3, 4, 3)
+        };
+        b.Click += fn;
+        return b;
+    }
 }
