@@ -68,6 +68,7 @@ public sealed partial class MainForm
             UpdateTabsHeight();
             if (_tabs.SelectedIndex == 0 && _viewingReport) LoadTable();
             else if (_tabs.SelectedIndex == 1 && !_viewingReport) RunReport();
+            else if (_tabs.SelectedIndex == 3) ShowAppUsersTable();
         };
         _tabs.SizeChanged += (_, _) => UpdateTabsHeight();
 
