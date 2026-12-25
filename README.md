@@ -8,7 +8,7 @@
 
 ### 1. Create the SQL Server Database (SSMS)
 1. Open **SQL Server Management Studio (SSMS)**.
-2. Open **`database/00_Run_All_Setup.sql`** and press **F5 (Execute)**.
+2. Run the scripts in **`database/`** in numeric order (`01` through `08`).
 
 ### 2. Run the Application
 - **CLI:**
@@ -54,19 +54,32 @@
 │   └── Hospital-Database-Management/
 │       ├── Hospital-Database-Management.csproj
 │       ├── Program.cs                        # Entry point & login/logout loop
-│       ├── Db.cs                             # SQL helpers, RBAC session, Import/Export & Backup/Restore
-│       ├── LoginForm.cs                      # Login dialog
-│       └── MainForm.cs                       # Table editor, 5 reports, import/export, users & backup/restore
+│       ├── Models/
+│       │   └── ReportSpec.cs                 # Report metadata & filter specification
+│       ├── Data/
+│       │   ├── DbConfig.cs                   # Server settings, table lists, reports & FK lookups
+│       │   ├── DbClient.cs                   # SQL connection, queries, table adapter & archiving
+│       │   └── UserSession.cs                # In-memory RBAC session state
+│       ├── Services/
+│       │   ├── ReportService.cs              # Stored-procedure report execution
+│       │   ├── BackupService.cs              # SQL Server .bak backup & restore
+│       │   └── DataTransferService.cs        # CSV/TXT/XLS/XML import & CSV/TXT/HTML export
+│       └── Forms/
+│           ├── LoginForm.cs                  # Login dialog
+│           ├── MainForm.cs                   # Main window core, events, grid binding & lifecycle
+│           ├── MainForm.Layout.cs            # Header, tabbed toolbar, sizing & control factories
+│           ├── MainForm.Tables.cs            # Table loading, FK lookups, save & archive delete
+│           ├── MainForm.Reports.cs           # Report filters, execution & .XLS/.DOC export
+│           └── MainForm.DataAndAdmin.cs      # Import/export, file dialogs & admin user creation
 ├── database/
-<<<<<<< Updated upstream
-│   ├── 01_Create_Database_And_Tables.sql     # 10 tables, PK/FKs, constraints, defaults & indexes
-│   ├── 02_Triggers_Views_And_Procedures.sql  # 4 triggers, 1 view & 12 stored procedures
-=======
-│   ├── 00_Run_All_Setup.sql                  # All-in-one SSMS installer (01 + 02 + 03)
 │   ├── 01_Create_Database_And_Tables.sql     # 11 tables, PK/FKs, constraints, defaults & indexes
-│   ├── 02_Triggers_Views_And_Procedures.sql  # 4 triggers, 1 view & 13 stored procedures
->>>>>>> Stashed changes
-│   └── 03_Seed_Sample_Data.sql               # Seed data & default RBAC accounts
+│   ├── 02_Triggers.sql                       # 4 triggers (2 FOR + 2 INSTEAD OF)
+│   ├── 03_Views.sql                          # Examination overview view
+│   ├── 04_Archive_Procedures.sql             # 3 safe-delete & archiving stored procedures
+│   ├── 05_Report_Procedures.sql              # 5 parameterized report stored procedures
+│   ├── 06_Import_Procedures.sql              # 2 bulk-import upsert stored procedures
+│   ├── 07_Auth_And_Backup_Procedures.sql     # Auth, user creation & database backup procedures
+│   └── 08_Seed_Sample_Data.sql               # Seed data, default RBAC accounts & archive demo
 ├── samples/                                  # Sample CSV, TXT, and XLS files for import testing
 └── docs/
     ├── ER_and_Schema_Diagrams.html           # Printable ER diagram & relational schema

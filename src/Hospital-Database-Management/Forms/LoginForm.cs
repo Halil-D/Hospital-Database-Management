@@ -1,5 +1,5 @@
 // ============================================================================
-// LoginForm.cs — Database Connection & User Authentication Dialog
+// Forms/LoginForm.cs — Database Connection & User Authentication Dialog
 // ============================================================================
 // Displayed first when the app starts (and again whenever someone clicks
 // "Switch User"). It collects:
@@ -117,13 +117,13 @@ public sealed class LoginForm : Form
     // Attempts to connect to the chosen SQL Server and verify the user's credentials.
     private void OnLoginClick(object? sender, EventArgs e)
     {
-        // Save the server name globally so all subsequent queries in Db.cs target it.
-        Db.ServerName = _txtServer.Text.Trim();
+        // Save the server name globally so all subsequent queries in DbClient target it.
+        DbConfig.ServerName = _txtServer.Text.Trim();
         try
         {
             // Call the SQL authentication stored procedure. It returns 1 row on valid
             // credentials (with permission flags), or 0 rows if invalid/inactive.
-            DataTable dt = Db.Query("dbo.sp_AuthenticateUser", CommandType.StoredProcedure, ("@Username", _txtUser.Text), ("@Password", _txtPass.Text));
+            DataTable dt = DbClient.Query("dbo.sp_AuthenticateUser", CommandType.StoredProcedure, ("@Username", _txtUser.Text), ("@Password", _txtPass.Text));
             if (dt.Rows.Count == 0) { MessageBox.Show("Invalid username or password."); return; }
 
             // Store the authenticated user's profile & permissions for the session,

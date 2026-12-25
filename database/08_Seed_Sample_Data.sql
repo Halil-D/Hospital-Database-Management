@@ -1,12 +1,12 @@
 /* ============================================================================
-   FILE 03: Seed Sample Data (Users, Departments, Doctors, Patients, Catalog, Exams & Archive Demo)
+   FILE 08: Seed Sample Data (Users, Departments, Doctors, Patients, Catalog, Exams & Archive Demo)
    ============================================================================
    Purpose:
      Populates [MedicalExamTrackingDB] with realistic starter data so you can
      immediately log in, browse tables, run all 5 reports, and inspect the
      archive & audit tables.
 
-   Must be run AFTER Files 01 and 02 on freshly created empty tables (foreign-key
+   Must be run AFTER Files 01 through 07 on freshly created empty tables (foreign-key
    IDs 1..10 below assume IDENTITY counters start at 1).
    ============================================================================ */
 
