@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE 04: Safe Deletion & Archiving Stored Procedures (SQL Server 2017+)
+   FILE 08: Safe Deletion & Archiving Stored Procedures (SQL Server 2017+)
    ============================================================================
    Purpose:
      Creates the 3 transactional safe-delete stored procedures that archive

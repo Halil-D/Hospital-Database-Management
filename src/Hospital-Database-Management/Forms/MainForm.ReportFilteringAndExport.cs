@@ -1,8 +1,8 @@
 // ============================================================================
-// Forms/MainForm.Reports.cs — Report Filter UI, Execution & .XLS/.DOC Export
+// Forms/MainForm.ReportFilteringAndExport.cs — Report Filters, Run & Export
 // ============================================================================
 // Synchronizes report filter controls with the selected ReportSpec, executes
-// report stored procedures via ReportService, and saves report output as
+// report stored procedures via ReportQueryRunner, and saves report output as
 // Excel/Word-compatible HTML files.
 // ============================================================================
 
@@ -40,7 +40,7 @@ public sealed partial class MainForm
         if (!UserSession.CanRead) return;
         _viewingReport = true;
         // DateTimePickers have ShowCheckBox = true: only send a date filter when the user checked the box.
-        DataTable table = ReportService.RunReport(_cmbReports.SelectedIndex, _txtFirst.Text.Trim(), _txtLast.Text.Trim(), _txtExtra.Text.Trim(),
+        DataTable table = ReportQueryRunner.RunReport(_cmbReports.SelectedIndex, _txtFirst.Text.Trim(), _txtLast.Text.Trim(), _txtExtra.Text.Trim(),
             _cmbFilter.Text, _dtpFrom.Checked ? _dtpFrom.Value : null, _dtpTo.Checked ? _dtpTo.Value : null);
         BindGrid(table, true, false, false, false, $"Report: {_cmbReports.Text} ({table.Rows.Count} rows)");
     });
@@ -50,6 +50,6 @@ public sealed partial class MainForm
     {
         if (!_viewingReport) RunReport();
         if (PickSavePath($"*.{ext}|*.{ext}", $"Report_{DateTime.Now:yyyyMMdd_HHmm}.{ext}") is not { } path) return;
-        RunSafe(() => { DataTransferService.ExportHtmlReport(_dt, _cmbReports.Text, path); MessageBox.Show(_statusLabel.Text = $"Saved: {path}"); });
+        RunSafe(() => { HtmlReportExporter.ExportHtmlReport(_dt, _cmbReports.Text, path); MessageBox.Show(_statusLabel.Text = $"Saved: {path}"); });
     }
 }

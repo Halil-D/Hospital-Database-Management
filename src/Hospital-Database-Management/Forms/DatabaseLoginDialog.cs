@@ -1,5 +1,5 @@
 // ============================================================================
-// Forms/LoginForm.cs — Database Connection & User Authentication Dialog
+// Forms/DatabaseLoginDialog.cs — Database Connection & User Authentication Dialog
 // ============================================================================
 // Displayed first when the app starts (and again whenever someone clicks
 // "Switch User"). It collects:

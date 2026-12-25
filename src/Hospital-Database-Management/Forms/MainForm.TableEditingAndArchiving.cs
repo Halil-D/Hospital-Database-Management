@@ -1,5 +1,5 @@
 // ============================================================================
-// Forms/MainForm.Tables.cs — Table Browsing, Foreign-Key Lookups & CRUD Actions
+// Forms/MainForm.TableEditingAndArchiving.cs — Table Loading, FK Lookups & CRUD
 // ============================================================================
 // Handles loading SQL tables into the DataGridView, replacing foreign-key IDs
 // with human-readable dropdown columns, saving grid edits, and archiving rows
@@ -70,7 +70,12 @@ public sealed partial class MainForm
             // before _adapter.Update(_dt) sends SQL INSERT/UPDATE statements.
             Validate();
             _grid.EndEdit();
-            _adapter.Update(_dt);
+            if (!UserSession.CanUpdate && _dt.GetChanges(DataRowState.Modified) is not null)
+            {
+                MessageBox.Show("You do not have Update permission to modify existing records.");
+                return;
+            }
+            DbClient.UpdateAdapter(_adapter, _dt);
             // Reload the table so SQL Server defaults, IDENTITY keys, and trigger-computed columns
             // (like TotalProcedureCost and UpdatedAt) appear immediately in the grid.
             LoadTable();
@@ -95,8 +100,22 @@ public sealed partial class MainForm
         RunSafe(() =>
         {
             // Try the archiving stored procedure first; for non-archived tables (like Departments or ProcedureCatalog),
-            // remove the row from the grid and let SqlDataAdapter issue a normal DELETE.
-            if (!DbClient.DeleteArchivedRecord(_cmbTables.Text, id, UserSession.CurrentUser)) { _grid.Rows.Remove(_grid.CurrentRow); _adapter?.Update(_dt); }
+            // delete only the target row via SqlDataAdapter and roll back its in-memory state if SQL rejects the delete.
+            if (!DbClient.DeleteArchivedRecord(_cmbTables.Text, id, UserSession.CurrentUser) &&
+                _grid.CurrentRow.DataBoundItem is DataRowView drv)
+            {
+                DataRow row = drv.Row;
+                try
+                {
+                    row.Delete();
+                    if (_adapter is not null) DbClient.UpdateAdapter(_adapter, [row]);
+                }
+                catch
+                {
+                    row.RejectChanges();
+                    throw;
+                }
+            }
             LoadTable();
             _statusLabel.Text = $"Deleted record #{id} from dbo.{_cmbTables.Text}.";
         });

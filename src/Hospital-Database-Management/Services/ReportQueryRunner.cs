@@ -1,5 +1,5 @@
 // ============================================================================
-// Services/ReportService.cs — Stored-Procedure Report Execution
+// Services/ReportQueryRunner.cs — Stored-Procedure Report Execution
 // ============================================================================
 // Executes any of the 5 built-in clinical and audit reports defined in
 // DbConfig.Reports, passing only the parameters supported by that report.
@@ -9,7 +9,7 @@ using System.Data;
 
 namespace MedicalProcedureTracker;
 
-public static class ReportService
+public static class ReportQueryRunner
 {
     // Executes one of the 5 reports from DbConfig.Reports, forwarding only the parameters that
     // the chosen ReportSpec actually accepts.

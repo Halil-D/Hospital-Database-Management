@@ -1,9 +1,9 @@
 /* ============================================================================
-   FILE 07: Authentication, User Management & Backup Procedures (SQL Server 2017+)
+   FILE 11: Authentication & User Management Procedures (SQL Server 2017+)
    ============================================================================
    Purpose:
-     Creates stored procedures for user authentication (SHA-256), admin user
-     creation, and full .bak database backups.
+     Creates stored procedures for user authentication (SHA-256) and admin
+     staff account creation in dbo.AppUsers.
    ============================================================================ */
 
 USE [MedicalExamTrackingDB];
@@ -44,26 +44,5 @@ BEGIN
 
     INSERT INTO dbo.AppUsers (Username, PasswordHash, FullName, RoleName, IsAdmin, CanRead, CanInsert, CanUpdate, CanDelete, IsActive)
     VALUES (@Username, @Hash, @FullName, N'Staff', 0, @CanRead, @CanInsert, @CanUpdate, @CanDelete, 1);
-END
-GO
-
--- Writes a full .bak backup of [MedicalExamTrackingDB] (WITH INIT overwrites an existing file).
--- If @BackupPath is omitted/blank, automatically uses SQL Server's configured default backup
--- directory (or C:\SQLBackups as fallback) and returns the resolved path via the OUTPUT parameter.
-CREATE OR ALTER PROCEDURE dbo.sp_BackupDatabase
-    @BackupPath NVARCHAR(400) = NULL OUTPUT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SET @BackupPath = TRIM(ISNULL(@BackupPath, N''));
-
-    IF @BackupPath = N''
-    BEGIN
-        DECLARE @Dir NVARCHAR(400) = ISNULL(NULLIF(TRIM(CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS NVARCHAR(400))), N''), N'C:\SQLBackups');
-        IF RIGHT(@Dir, 1) = N'\' SET @Dir = LEFT(@Dir, LEN(@Dir) - 1);
-        SET @BackupPath = CONCAT(@Dir, N'\MedicalExamTrackingDB.bak');
-    END
-
-    BACKUP DATABASE [MedicalExamTrackingDB] TO DISK = @BackupPath WITH INIT;
 END
 GO

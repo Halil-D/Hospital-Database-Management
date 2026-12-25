@@ -1,9 +1,9 @@
 /* ============================================================================
-   FILE 06: Data Import Upsert Stored Procedures (SQL Server 2017+)
+   FILE 10: Data Import Upsert Stored Procedures (SQL Server 2017+)
    ============================================================================
    Purpose:
      Update-or-insert (upsert) stored procedures called row-by-row inside a
-     transaction by DataTransferService.ImportFile().
+     transaction by BulkFileImporter.ImportFile().
    ============================================================================ */
 
 USE [MedicalExamTrackingDB];

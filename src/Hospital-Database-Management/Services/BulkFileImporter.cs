@@ -1,14 +1,13 @@
 // ============================================================================
-// Services/DataTransferService.cs — CSV, TXT, XLS/XML Import & Report Export
+// Services/BulkFileImporter.cs — Transactional CSV/TXT/XLS/XML Bulk Importer
 // ============================================================================
-// Handles bulk transactional imports from delimited/Excel XML files into
-// SQL Server, as well as exporting DataTables to CSV/TXT or HTML-formatted
-// .xls/.doc reports.
+// Parses delimited (.csv/.txt) and Excel 2003 XML (.xls/.xml) files and
+// bulk-upserts rows into dbo.Patients or dbo.ProcedureCatalog inside an
+// all-or-nothing SQL Server transaction.
 // ============================================================================
 
 using System.Data;
 using System.Globalization;
-using System.Net;
 using System.Text;
 using System.Xml.Linq;
 using Microsoft.Data.SqlClient;
@@ -16,7 +15,7 @@ using Microsoft.VisualBasic.FileIO;
 
 namespace MedicalProcedureTracker;
 
-public static class DataTransferService
+public static class BulkFileImporter
 {
     // Bulk-imports rows from a CSV, TXT (pipe/semicolon/comma), or Excel XML (.xls/.xml) file
     // into either dbo.Patients or dbo.ProcedureCatalog using an all-or-nothing SQL transaction.
@@ -75,28 +74,6 @@ public static class DataTransferService
             return (isPatients ? "Patients" : "ProcedureCatalog", inserted, updated);
         }
         catch { tx.Rollback(); throw; }
-    }
-
-    // Exports the currently displayed DataTable to a CSV (comma-separated) or TXT (pipe-separated) file.
-    // Properly quotes and escapes values containing the delimiter, quotes, or line breaks (RFC 4180 style).
-    public static void ExportDelimited(DataTable table, string filePath)
-    {
-        char sep = filePath.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ? '|' : ',';
-        static string Esc(string v, char s) => v.IndexOfAny([s, '"', '\n', '\r']) >= 0 ? $"\"{v.Replace("\"", "\"\"")}\"" : v;
-        IEnumerable<string> lines = new[] { string.Join(sep, table.Columns.Cast<DataColumn>().Select(c => Esc(c.ColumnName, sep))) }
-            .Concat(table.Rows.Cast<DataRow>().Select(r => string.Join(sep, r.ItemArray.Select(v => Esc(Convert.ToString(v, CultureInfo.InvariantCulture) ?? "", sep)))));
-        File.WriteAllText(filePath, string.Join(Environment.NewLine, lines), Encoding.UTF8);
-    }
-
-    // Exports a report DataTable as a clean UTF-8 HTML document with a bordered <table>.
-    // Saved with a .xls or .doc extension because Microsoft Excel and Word natively open
-    // HTML tables as spreadsheets/documents without requiring heavy Office interop libraries.
-    // UTF-8 BOM (new UTF8Encoding(true)) ensures Turkish/Unicode characters render properly in Excel/Word.
-    public static void ExportHtmlReport(DataTable table, string title, string filePath)
-    {
-        string hdr = string.Concat(table.Columns.Cast<DataColumn>().Select(c => $"<th>{WebUtility.HtmlEncode(c.ColumnName)}</th>"));
-        string body = string.Concat(table.Rows.Cast<DataRow>().Select(r => $"<tr>{string.Concat(r.ItemArray.Select(v => $"<td>{WebUtility.HtmlEncode(Convert.ToString(v))}</td>"))}</tr>"));
-        File.WriteAllText(filePath, $"<html><meta charset='utf-8'><body><h3>{WebUtility.HtmlEncode(title)}</h3><table border='1'><tr>{hdr}</tr>{body}</table></body></html>", new UTF8Encoding(true));
     }
 
     // Safe array indexer that returns "" instead of throwing IndexOutOfRangeException for optional trailing columns.

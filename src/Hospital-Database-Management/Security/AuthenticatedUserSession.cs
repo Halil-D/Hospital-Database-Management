@@ -1,5 +1,5 @@
 // ============================================================================
-// Data/UserSession.cs — In-Memory Authenticated User & Permission State
+// Security/AuthenticatedUserSession.cs — In-Memory Authenticated User & Permission State
 // ============================================================================
 // Global in-memory session for the currently signed-in application user.
 // Populated by LoginForm after dbo.sp_AuthenticateUser succeeds, and cleared

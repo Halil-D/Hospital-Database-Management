@@ -1,8 +1,9 @@
 /* ============================================================================
-   FILE 03: Summary Views (SQL Server 2017+)
+   FILE 07: Examination Overview Summary View (SQL Server 2017+)
    ============================================================================
    Purpose:
-     Creates reporting/convenience views in [MedicalExamTrackingDB].
+     Creates reporting/convenience view dbo.vw_ExaminationOverview in
+     [MedicalExamTrackingDB].
    ============================================================================ */
 
 USE [MedicalExamTrackingDB];

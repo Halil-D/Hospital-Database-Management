@@ -1,12 +1,9 @@
 // ============================================================================
-// Data/DbClient.cs — Core SQL Server Connection, Query & CRUD Adapter Layer
+// Data/SqlTableGridAdapter.cs — Editable Grid SqlDataAdapter & Safe Archiving
 // ============================================================================
-// Provides low-level SQL Server helpers used across the app:
-//   - Connection string builder (Windows Integrated Security)
-//   - Parameterized SqlCommand builder
-//   - Query (DataTable) and Exec (non-query) helpers
-//   - SqlDataAdapter factory for direct grid editing
-//   - Safe archived record deletion via stored procedures
+// Builds table-bound SqlDataAdapters for DataGridView CRUD editing, executes
+// adapter updates with AppUser session context, and routes Examination,
+// Patient, and Doctor deletions to their archiving stored procedures.
 // ============================================================================
 
 using System.Data;
@@ -14,46 +11,32 @@ using Microsoft.Data.SqlClient;
 
 namespace MedicalProcedureTracker;
 
-public static class DbClient
+public static partial class DbClient
 {
-    // Builds a Windows-authenticated (IntegratedSecurity = true) SQL Server connection string.
-    // TrustServerCertificate = true avoids local self-signed SSL certificate errors during development.
-    public static string ConnStr(string db = DbConfig.DatabaseName) => new SqlConnectionStringBuilder
-    {
-        DataSource = DbConfig.ServerName, InitialCatalog = db, IntegratedSecurity = true, TrustServerCertificate = true
-    }.ConnectionString;
+    // Runs adapter.Update while stamping UserSession.CurrentUser into SQL SESSION_CONTEXT
+    // so audit triggers log the application user for grid inserts, updates, and deletes.
+    public static int UpdateAdapter(SqlDataAdapter adapter, DataTable table) =>
+        RunWithAdapterContext(adapter, () => adapter.Update(table));
 
-    // Internal helper that creates a parameterized SqlCommand (prevents SQL injection and converts
-    // C# null values to SQL DBNull.Value). Optionally attaches a transaction, an extra OUTPUT/INOUT
-    // SqlParameter, or a custom timeout for slow operations like backup/restore.
-    internal static SqlCommand BuildCmd(SqlConnection conn, SqlTransaction? tx, string sql, CommandType type,
-        (string Name, object? Value)[] parameters, SqlParameter? extra = null, int? timeout = null)
-    {
-        SqlCommand cmd = new(sql, conn, tx) { CommandType = type };
-        if (timeout.HasValue) cmd.CommandTimeout = timeout.Value;
-        foreach ((string name, object? value) in parameters) cmd.Parameters.AddWithValue(name, value ?? DBNull.Value);
-        if (extra is not null) cmd.Parameters.Add(extra);
-        return cmd;
-    }
+    public static int UpdateAdapter(SqlDataAdapter adapter, DataRow[] rows) =>
+        RunWithAdapterContext(adapter, () => adapter.Update(rows));
 
-    // Runs a SELECT query or stored procedure and returns all result rows in a disconnected DataTable.
-    public static DataTable Query(string sql, CommandType type = CommandType.Text, params (string, object?)[] parameters)
+    private static int RunWithAdapterContext(SqlDataAdapter adapter, Func<int> updateAction)
     {
-        using SqlConnection conn = new(ConnStr());
-        using SqlCommand cmd = BuildCmd(conn, null, sql, type, parameters);
-        using SqlDataAdapter adapter = new(cmd);
-        DataTable table = new();
-        adapter.Fill(table);
-        return table;
-    }
-
-    // Runs an INSERT, UPDATE, DELETE, or non-query stored procedure and returns the affected row count.
-    public static int Exec(string sql, CommandType type = CommandType.Text, params (string, object?)[] parameters)
-    {
-        using SqlConnection conn = new(ConnStr());
-        conn.Open();
-        using SqlCommand cmd = BuildCmd(conn, null, sql, type, parameters);
-        return cmd.ExecuteNonQuery();
+        SqlConnection conn = adapter.SelectCommand?.Connection
+            ?? throw new InvalidOperationException("Adapter has no associated SQL connection.");
+        bool openedHere = conn.State != ConnectionState.Open;
+        if (openedHere) conn.Open();
+        SetAppUserContext(conn, null, UserSession.CurrentUser);
+        try
+        {
+            return updateAction();
+        }
+        finally
+        {
+            try { SetAppUserContext(conn, null, null); } catch { }
+            if (openedHere && conn.State == ConnectionState.Open) conn.Close();
+        }
     }
 
     // Creates a SqlDataAdapter bound to a single table so MainForm's DataGridView can both load rows

@@ -1,9 +1,9 @@
 // ============================================================================
-// Forms/MainForm.Layout.cs — Header, Tabbed Ribbon & DPI-Aware UI Factories
+// Forms/MainForm.ToolbarLayout.cs — Header Bar, 4-Tab Ribbon & Tab Sizing
 // ============================================================================
-// Constructs the MainForm visual hierarchy (header bar, 4-tab ribbon, status
-// bar), dynamically resizes the tab strip for DPI/wrapping, and provides
-// concise DPI-scaled WinForms control factory helpers.
+// Constructs the MainForm visual hierarchy (header bar, 4-tab toolbar ribbon,
+// and bottom status bar) and dynamically resizes the tab strip for DPI scaling
+// and wrapped controls.
 // ============================================================================
 
 namespace MedicalProcedureTracker;
@@ -50,11 +50,11 @@ public sealed partial class MainForm
             Btn("Export CSV/TXT", 115, UserSession.CanRead, (_, _) => ExportFile()),
             Lbl("Backup (.bak):"), _txtBak,
             Btn("Browse...", 75, UserSession.IsAdmin, (_, _) => { if (PickSavePath("SQL Backup (*.bak)|*.bak", Path.GetFileName(_txtBak.Text), Path.GetDirectoryName(_txtBak.Text), false) is { } p) _txtBak.Text = p; }),
-            Btn("Backup", 75, UserSession.IsAdmin, (_, _) => RunSafe(() => { string p = BackupService.Backup(_txtBak.Text.Trim()); _txtBak.Text = p; MessageBox.Show(_statusLabel.Text = $"Backup saved to {p}"); })),
+            Btn("Backup", 75, UserSession.IsAdmin, (_, _) => RunSafe(() => { string p = DatabaseBackupService.Backup(_txtBak.Text.Trim()); _txtBak.Text = p; MessageBox.Show(_statusLabel.Text = $"Backup saved to {p}"); })),
             Btn("Restore", 75, UserSession.IsAdmin, (_, _) =>
             {
                 if (MessageBox.Show("Restore database from the selected .bak file?", "Confirm Restore", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-                RunSafe(() => { BackupService.Restore(_txtBak.Text.Trim()); LoadTable(); MessageBox.Show(_statusLabel.Text = $"Database restored from {_txtBak.Text.Trim()}"); });
+                RunSafe(() => { DatabaseRestoreService.Restore(_txtBak.Text.Trim()); LoadTable(); MessageBox.Show(_statusLabel.Text = $"Database restored from {_txtBak.Text.Trim()}"); });
             }));
 
         // Tab 4 (Admin only): Quick form to create new application accounts with custom permissions.
@@ -103,30 +103,5 @@ public sealed partial class MainForm
         int targetHeight = chromeHeight + page.Padding.Vertical + contentHeight + S(2);
         if (_tabs.Height != targetHeight)
             _tabs.Height = targetHeight;
-    }
-
-    // --- DPI-aware UI control factory helpers used throughout MainForm() and BuildLayout() ---
-    private int S(int px) => LogicalToDeviceUnits(px);
-    private Padding Pad(int l, int t, int r, int b) => new(S(l), S(t), S(r), S(b));
-    private Label Lbl(string text) => new() { Text = text, AutoSize = true, Anchor = AnchorStyles.Left, Margin = Pad(6, 4, 2, 4) };
-    private ComboBox Cmb(int w) => new() { Width = S(w), DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Left, Margin = Pad(4, 4, 8, 4) };
-    private TextBox Box(int w, string hint, bool pwd = false) => new() { Width = S(w), PlaceholderText = hint, UseSystemPasswordChar = pwd, Anchor = AnchorStyles.Left, Margin = Pad(3, 4, 6, 4) };
-    private CheckBox Chk(string text, bool on = false) => new() { Text = text, Checked = on, AutoSize = true, Anchor = AnchorStyles.Left, Margin = Pad(6, 4, 4, 4) };
-    private DateTimePicker Dtp() => new() { Width = S(120), Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false, Anchor = AnchorStyles.Left, Margin = Pad(2, 4, 6, 4) };
-    private Button Btn(string text, int minWidth, bool en, EventHandler fn)
-    {
-        Button b = new()
-        {
-            Text = text,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            MinimumSize = new Size(S(minWidth), S(28)),
-            Padding = Pad(8, 0, 8, 0),
-            Enabled = en,
-            Anchor = AnchorStyles.Left,
-            Margin = Pad(4, 3, 4, 3)
-        };
-        b.Click += fn;
-        return b;
     }
 }

@@ -1,15 +1,15 @@
 // ============================================================================
-// Models/ReportSpec.cs — Report Filter & Stored Procedure Metadata
+// Models/ReportFilterSpecification.cs — Report Filter & Stored Procedure Metadata
 // ============================================================================
 // Defines the configuration record describing each selectable report in the
-// "Reports" tab so both the UI (MainForm) and query runner (ReportService)
+// "Reports" tab so both the UI (MainForm) and query runner (ReportQueryRunner)
 // stay driven by a single configuration list.
 // ============================================================================
 
 namespace MedicalProcedureTracker;
 
 // Describes one selectable report in the "Reports" tab so both the UI (MainForm)
-// and query runner (ReportService.RunReport) stay driven by a single configuration list.
+// and query runner (ReportQueryRunner.RunReport) stay driven by a single configuration list.
 //   DisplayName     : Label shown in the report dropdown
 //   ProcedureName   : SQL Server stored procedure to execute
 //   UsesNameFilters : If true, shows First Name / Last Name boxes (@FirstName, @LastName)

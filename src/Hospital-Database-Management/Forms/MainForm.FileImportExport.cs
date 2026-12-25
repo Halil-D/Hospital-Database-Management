@@ -1,11 +1,9 @@
 // ============================================================================
-// Forms/MainForm.DataAndAdmin.cs — Import/Export, File Picker & User Creation
+// Forms/MainForm.FileImportExport.cs — File Picker Dialogs for Import & Export
 // ============================================================================
-// Handles bulk file import, CSV/TXT export, SaveFileDialog helper, and
-// Admin-only user account creation.
+// Handles opening file dialogs to bulk-import CSV/TXT/XLS/XML data, exporting
+// the active grid to CSV/TXT, and providing the shared SaveFileDialog helper.
 // ============================================================================
-
-using System.Data;
 
 namespace MedicalProcedureTracker;
 
@@ -18,7 +16,7 @@ public sealed partial class MainForm
         if (ofd.ShowDialog() != DialogResult.OK) return;
         RunSafe(() =>
         {
-            var (table, ins, upd) = DataTransferService.ImportFile(ofd.FileName);
+            var (table, ins, upd) = BulkFileImporter.ImportFile(ofd.FileName);
             // Refresh the destination table (changing _cmbTables.Text triggers LoadTable automatically if different).
             if (_cmbTables.Text == table) LoadTable(); else _cmbTables.Text = table;
             MessageBox.Show(_statusLabel.Text = $"Imported into dbo.{table}: {ins} inserted, {upd} updated.");
@@ -29,21 +27,8 @@ public sealed partial class MainForm
     private void ExportFile()
     {
         if (PickSavePath("CSV (*.csv)|*.csv|TXT (*.txt)|*.txt", "Export.csv") is not { } path) return;
-        RunSafe(() => { DataTransferService.ExportDelimited(_dt, path); MessageBox.Show(_statusLabel.Text = $"Exported {_dt.Rows.Count} rows to {path}"); });
+        RunSafe(() => { DelimitedFileExporter.ExportDelimited(_dt, path); MessageBox.Show(_statusLabel.Text = $"Exported {_dt.Rows.Count} rows to {path}"); });
     }
-
-    // Admin action: creates a new user in dbo.AppUsers via dbo.sp_CreateAppUser (which hashes the password).
-    private void CreateUser() => RunSafe(() =>
-    {
-        string username = _txtNewUser.Text.Trim();
-        DbClient.Exec("dbo.sp_CreateAppUser", CommandType.StoredProcedure,
-            ("@Username", username), ("@Password", _txtNewPass.Text), ("@FullName", _txtNewFull.Text),
-            ("@CanRead", _chkRead.Checked), ("@CanInsert", _chkInsert.Checked), ("@CanUpdate", _chkUpdate.Checked), ("@CanDelete", _chkDelete.Checked));
-        _txtNewUser.Clear(); _txtNewPass.Clear(); _txtNewFull.Clear();
-        // Switch the grid to AppUsers so the admin immediately sees the newly added account.
-        if (_cmbTables.Text == "AppUsers") LoadTable(); else _cmbTables.Text = "AppUsers";
-        MessageBox.Show(_statusLabel.Text = $"User '{username}' created.");
-    });
 
     // Reusable SaveFileDialog wrapper; returns the chosen file path or null if cancelled.
     private static string? PickSavePath(string filter, string fileName, string? initialDir = null, bool overwritePrompt = true)
